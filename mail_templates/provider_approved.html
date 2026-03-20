@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; color: #1e293b; line-height: 1.6; }
+        .wrapper { width: 100%; padding: 40px 0; background-color: #f8fafc; }
+        .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05); }
+        .header { background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 60px 20px; text-align: center; color: #ffffff; }
+        .header h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+        .content { padding: 50px 40px; }
+        .greeting { font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px; }
+        .success-box { background: #f0fdf4; border-radius: 16px; padding: 30px; margin: 30px 0; border: 1px solid #dcfce7; text-align: center; }
+        .cta-container { text-align: center; margin-top: 40px; }
+        .btn { display: inline-block; background-color: #3b7d7a; color: #ffffff !important; padding: 18px 40px; border-radius: 12px; font-weight: 700; text-decoration: none; font-size: 16px; }
+        .footer { padding: 30px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #f1f5f9; }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="container">
+            <div class="header">
+                <h1>Account Approved!</h1>
+            </div>
+            <div class="content">
+                <div class="greeting">Congratulations {{name}},</div>
+                <p>Welcome to the family! The <strong>TimeBuddy</strong> team has completed their review and your professional profile is now <strong>officially verified</strong>.</p>
+
+                <div class="success-box">
+                    <p style="margin: 0; font-weight: 600; color: #166534; font-size: 16px;">You are now ready to accept bookings and grow your business with us.</p>
+                </div>
+
+                <p style="font-size: 15px; color: #475569;">You can now log in to access your specialized tools, manage your schedule, and showcase your services to our client community.</p>
+
+                <div class="cta-container">
+                    <a href="{{login_url}}" class="btn">Go to My Dashboard</a>
+                </div>
+            </div>
+            <div class="footer">
+                &copy; {{year}} TimeBuddy – Helping professionals succeed.<br>
+                Success, managed with care. | <a href="{{support_url}}" style="color: #94a3b8; text-decoration: none;">Support Page</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

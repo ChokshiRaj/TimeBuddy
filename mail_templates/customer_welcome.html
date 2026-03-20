@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; color: #1e293b; line-height: 1.6; }
+        .wrapper { width: 100%; padding: 40px 0; background-color: #f8fafc; }
+        .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05); }
+        .header { background: linear-gradient(135deg, #3b7d7a 0%, #2d615e 100%); padding: 60px 20px; text-align: center; color: #ffffff; }
+        .header h1 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -1px; }
+        .content { padding: 50px 40px; }
+        .greeting { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 16px; }
+        .feature-grid { margin: 30px 0; }
+        .feature-item { display: flex; align-items: flex-start; margin-bottom: 20px; }
+        .feature-icon { background: #ecfdf5; color: #3b7d7a; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 15px; font-weight: 800; font-size: 14px; flex-shrink: 0; }
+        .feature-text { font-size: 15px; color: #475569; }
+        .cta-container { text-align: center; margin-top: 40px; }
+        .btn { display: inline-block; background-color: #3b7d7a; color: #ffffff !important; padding: 18px 40px; border-radius: 12px; font-weight: 700; text-decoration: none; transition: background 0.2s; font-size: 16px; }
+        .footer { padding: 30px; text-align: center; font-size: 13px; color: #94a3b8; border-top: 1px solid #f1f5f9; }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="container">
+            <div class="header">
+                <h1>Welcome to TimeBuddy!</h1>
+            </div>
+            <div class="content">
+                <div class="greeting">Hello {{name}},</div>
+                <p>We're thrilled to have you join our community! Your account is now active and ready for you to explore.</p>
+
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon">1</div>
+                        <div class="feature-text"><strong>Browse Services:</strong> Discover top-rated professionals in your city.</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">2</div>
+                        <div class="feature-text"><strong>Smart Booking:</strong> Reserve slots instantly with real-time availability.</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">3</div>
+                        <div class="feature-text"><strong>Manage Schedule:</strong> View and reschedule appointments from your dashboard.</div>
+                    </div>
+                </div>
+
+                <div class="cta-container">
+                    <a href="{{login_url}}" class="btn">Explore Services</a>
+                </div>
+            </div>
+            <div class="footer">
+                &copy; {{year}} TimeBuddy – Your Personal Appointment Buddy.<br>
+                Managed time, better life. | <a href="{{support_url}}" style="color: #94a3b8; text-decoration: none;">Support Page</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

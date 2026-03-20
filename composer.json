@@ -1,0 +1,17 @@
+{
+    "require": {
+        "phpmailer/phpmailer": "^7.0",
+        "google/apiclient": "^2.16",
+        "dompdf/dompdf": "^3.1",
+        "razorpay/razorpay": "^2.9"
+    },
+    "scripts": {
+        "post-update-cmd": "Google\\Task\\Composer::cleanup"
+    },
+    "extra": {
+        "google/apiclient-services": [
+            "Oauth2",
+            "Calendar"
+        ]
+    }
+}

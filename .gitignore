@@ -1,0 +1,9 @@
+vendor/
+sessions/
+.DS_Store
+*.log
+.env
+.idea/
+.vscode/
+node_modules/
+config/database.php

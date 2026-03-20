@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; color: #1e293b; line-height: 1.6; }
+        .wrapper { width: 100%; padding: 40px 0; background-color: #f8fafc; }
+        .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05); }
+        .header { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); padding: 50px 20px; text-align: center; color: #ffffff; }
+        .header h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -1px; }
+        .content { padding: 40px; }
+        .greeting { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 12px; }
+        .details-card { background: #fffbeb; border-radius: 16px; padding: 25px; margin: 25px 0; border: 1px solid #fef3c7; }
+        .card-label { font-size: 11px; font-weight: 800; color: #92400e; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 15px; display: block; }
+        .detail-row { display: flex; align-items: center; margin-bottom: 12px; }
+        .detail-row:last-child { margin-bottom: 0; }
+        .detail-name { width: 80px; font-size: 13px; font-weight: 700; color: #b45309; }
+        .detail-val { font-size: 15px; font-weight: 600; color: #1e293b; }
+        .cta-container { text-align: center; margin-top: 40px; }
+        .btn { display: inline-block; background-color: #3b7d7a; color: #ffffff !important; padding: 16px 36px; border-radius: 12px; font-weight: 700; text-decoration: none; font-size: 15px; }
+        .footer { padding: 30px; text-align: center; font-size: 12px; color: #94a3b8; border-top: 1px solid #f1f5f9; }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="container">
+            <div class="header">
+                <h1>Appointment Rescheduled</h1>
+            </div>
+            <div class="content">
+                <div class="greeting">Hi {{name}},</div>
+                <p>Please note that your upcoming appointment for <strong>{{service_name}}</strong> has been updated with a new time slot.</p>
+
+                <div class="details-card">
+                    <span class="card-label">Updated Schedule</span>
+                    <div class="detail-row"><span class="detail-name">Date</span> <span class="detail-val">{{date}}</span></div>
+                    <div class="detail-row"><span class="detail-name">Time</span> <span class="detail-val">{{time}}</span></div>
+                    <div class="detail-row"><span class="detail-name">Provider</span> <span class="detail-val">{{provider_name}}</span></div>
+                    <div class="detail-row"><span class="detail-name">Mode</span> <span class="detail-val">{{service_mode}}</span></div>
+                    <div class="detail-row"><span class="detail-name">Location</span> <span class="detail-val">{{address}} <br> <a href="{{location_url}}" style="color: #3b7d7a; text-decoration: none; font-size: 13px; font-weight: 700;">[ Get Directions ]</a></span></div>
+                </div>
+
+                <p style="font-size: 14px; color: #64748b;">If this new time doesn't work for you, please visit your dashboard to manage the booking or contact the provider.</p>
+
+                <div class="cta-container">
+                    <a href="{{appointment_link}}" class="btn">View Updated Booking</a>
+                </div>
+            </div>
+            <div class="footer">
+                &copy; {{year}} TimeBuddy – Flexibility, managed.<br>
+                Thank you for choosing our service. | <a href="{{support_url}}" style="color: #94a3b8; text-decoration: none;">Support Page</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
