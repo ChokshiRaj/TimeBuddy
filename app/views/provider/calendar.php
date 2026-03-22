@@ -640,6 +640,7 @@
                     url: '<?= BASE_URL ?>/provider/updateAppointmentStatus',
                     method: 'POST',
                     data: {
+                        csrf_token: '<?= $_SESSION['csrf_token'] ?? '' ?>',
                         appointment_id: appointmentId,
                         status: newStatus,
                         reason: reason

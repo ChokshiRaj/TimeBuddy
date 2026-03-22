@@ -563,7 +563,8 @@ class ProviderController extends Controller
                     'email' => $app['customer_email'],
                     'price' => $app['price'],
                     'status' => ucfirst($app['status']),
-                    'cancellation_reason' => $app['cancellation_reason']
+                    'cancellation_reason' => $app['cancellation_reason'],
+                    'cancelled_by' => $app['cancelled_by'] ?? null
                 ],
                 'backgroundColor' => $this->getStatusColor($app['status']),
                 'borderColor' => $this->getStatusColor($app['status']),
@@ -749,6 +750,12 @@ class ProviderController extends Controller
     public function updateAppointmentStatus()
     {
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            if (!$this->validateCsrfToken($_POST['csrf_token'] ?? '')) {
+                header('Content-Type: application/json');
+                echo json_encode(['success' => false, 'error' => 'Security validation failed.']);
+                exit();
+            }
+
             $appointmentId = $_POST['appointment_id'];
             $newStatus = $_POST['status'];
             $reason = $_POST['reason'] ?? null;

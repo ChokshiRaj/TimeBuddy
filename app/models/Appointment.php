@@ -92,7 +92,7 @@ class Appointment extends Model
     // Get all appointments for calendar
     public function getAllForProvider($providerId, $categoryId = null, $serviceId = null, $status = null)
     {
-        $sql = "SELECT a.id, a.appointment_date as date, a.start_time as time, a.end_time, a.status, a.cancellation_reason,
+        $sql = "SELECT a.id, a.appointment_date as date, a.start_time as time, a.end_time, a.status, a.cancellation_reason, a.cancelled_by,
                        u.full_name as customer_name, u.email as customer_email, p.phone_number as customer_phone,
                        s.service_name, s.duration, s.price as price
                 FROM appointments a
