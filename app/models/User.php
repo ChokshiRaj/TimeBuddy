@@ -276,7 +276,7 @@ class User extends Model
     public function getProfile($userId)
     {
         $query = "SELECT u.*, p.business_name, p.slug, p.phone_number, p.address, p.service_description, p.category_id, p.years_experience,
-                         p.latitude, p.longitude, p.rejection_reason,
+                         p.latitude, p.longitude, p.rejection_reason, p.is_onboarded,
                          c.name as category_name,
                          p.instagram_link, p.facebook_link, p.twitter_link, p.website_link
                   FROM users u 

@@ -138,7 +138,7 @@ class AuthController extends Controller
             } elseif ($status == 'pending') {
                 header('Location: /TimeBuddy/provider/awaitingApproval');
             } else {
-                header('Location: /TimeBuddy/provider/calendar');
+                header('Location: /TimeBuddy/provider/dashboard');
             }
         } else {
             header('Location: /TimeBuddy/booking/browse');

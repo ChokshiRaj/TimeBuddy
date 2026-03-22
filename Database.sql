@@ -71,7 +71,7 @@ CREATE TABLE `provider_profiles` (
   CONSTRAINT `provider_profiles_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `provider_profiles_ibfk_2` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
+ALTER TABLE provider_profiles ADD COLUMN is_onboarded BOOLEAN DEFAULT 0
 -- --------------------------------------------------------
 
 --

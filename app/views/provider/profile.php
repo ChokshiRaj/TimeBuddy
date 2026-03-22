@@ -365,6 +365,7 @@
 
 <body>
     <?php include 'app/views/partials/header.php'; ?>
+    <?php include 'app/views/partials/onboarding_hud.php'; ?>
 
     <div class="container" style="margin-top: 40px; margin-bottom: 60px;">
         <?php if (isset($_GET['success'])): ?>

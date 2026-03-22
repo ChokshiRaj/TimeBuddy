@@ -213,8 +213,9 @@
 
 <body>
     <?php include 'app/views/partials/header.php'; ?>
+    <?php include 'app/views/partials/onboarding_hud.php'; ?>
 
-    <div class="container">
+    <div class="container" style="margin-top: 20px;">
         <?php if (isset($_GET['success'])): ?>
                 <div class="alert alert-success alert-dismissible" role="alert">
                     <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>

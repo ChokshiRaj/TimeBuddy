@@ -40,10 +40,18 @@ class ProviderController extends Controller
 
     public function dashboard()
     {
+        $providerId = $_SESSION['user_id'];
+
+        // --- NEW: Professional Onboarding Check ---
+        $onboarding = $this->getOnboardingStatus($providerId);
+        if (!$onboarding['is_launch_ready'] && !$onboarding['is_onboarded']) {
+            $data = ['onboarding' => $onboarding];
+            $this->view('provider/onboarding_dashboard', $data);
+            return;
+        }
+
         $appointmentModel = new Appointment();
         $serviceModel = new Service();
-
-        $providerId = $_SESSION['user_id'];
 
         // Pagination for Payments
         $paymentPage = isset($_GET['pay_page']) ? (int)$_GET['pay_page'] : 1;
@@ -452,7 +460,8 @@ class ProviderController extends Controller
         $data = [
             'profile' => $userModel->getProfile($providerId),
             'services_count' => $serviceModel->countByProvider($providerId),
-            'total_bookings' => $totalBookings
+            'total_bookings' => $totalBookings,
+            'onboarding' => $this->getOnboardingStatus($providerId)
         ];
         $this->view('provider/profile', $data);
     }
@@ -878,7 +887,8 @@ class ProviderController extends Controller
 
         $data = [
             'weekly_schedule' => $scheduleModel->getWeeklySchedule($providerId),
-            'special_dates' => $scheduleModel->getSpecialDates($providerId)
+            'special_dates' => $scheduleModel->getSpecialDates($providerId),
+            'onboarding' => $this->getOnboardingStatus($providerId)
         ];
 
         $this->view('provider/my_schedule', $data);
@@ -1043,7 +1053,8 @@ class ProviderController extends Controller
 
         $this->view('provider/settings', [
             'settings' => $settings,
-            'advanceOptions' => $advanceOptions
+            'advanceOptions' => $advanceOptions,
+            'onboarding' => $this->getOnboardingStatus($providerId)
         ]);
     }
 
@@ -1526,4 +1537,57 @@ class ProviderController extends Controller
     {
         $this->view('provider/awaiting_approval');
     }
+
+    // --- NEW: Onboarding Methods ---
+
+    public function launchBusiness()
+    {
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $providerId = $_SESSION['user_id'];
+            $status = $this->getOnboardingStatus($providerId);
+
+            if ($status['is_launch_ready']) {
+                $stmt = $this->db->prepare("UPDATE provider_profiles SET is_onboarded = 1 WHERE user_id = ?");
+                $stmt->execute([$providerId]);
+                header('Location: ' . BASE_URL . '/provider/dashboard?success=launched');
+            } else {
+                header('Location: ' . BASE_URL . '/provider/dashboard?error=not_ready');
+            }
+            exit();
+        }
+    }
+
+    private function getOnboardingStatus($providerId)
+    {
+        $userModel = new User();
+        $profile = $userModel->getProfile($providerId);
+
+        // 1. Identity Check (Phone, Address, and Experience > 0)
+        $identity = !empty($profile['phone_number']) && !empty($profile['address']) && !empty($profile['years_experience']);
+
+        // 2. Operations Check (Razorpay Keys configured)
+        require_once 'app/models/ProviderSetting.php';
+        $settingModel = new ProviderSetting();
+        $settings = $settingModel->getByProvider($providerId);
+        $operations = !empty($settings['razorpay_key_id']) && !empty($settings['razorpay_key_secret']);
+
+        // 3. Availability Check (Any active schedule entry)
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM provider_schedules WHERE provider_id = ? AND is_available = 1");
+        $stmt->execute([$providerId]);
+        $availability = $stmt->fetchColumn() > 0;
+
+        $steps_done = ($identity ? 1 : 0) + ($operations ? 1 : 0) + ($availability ? 1 : 0);
+        $percent = round(($steps_done / 3) * 100);
+
+        return [
+            'identity' => $identity,
+            'operations' => $operations,
+            'availability' => $availability,
+            'steps_done' => $steps_done,
+            'percent_complete' => $percent,
+            'is_launch_ready' => ($identity && $operations && $availability),
+            'is_onboarded' => (bool) ($profile['is_onboarded'] ?? false)
+        ];
+    }
 }
+
