@@ -49,6 +49,7 @@ A frictionless discovery and booking journey.
 - **Booking Wizard**: A 5-step intuitive flow (Date -> Slot -> Mode -> Policy -> Pay).
 - **Secure Payments**: Instant UPI/Card payments via Razorpay.
 - **Personal Dashboard**: Track history, reschedule bookings, download PDF invoices, and leave reviews.
+- **Automated Reminder System**: Multi-step automated alerts (24h, 6h, 30m) sent via email to ensure timely attendance.
 
 ---
 
@@ -58,7 +59,7 @@ A frictionless discovery and booking journey.
 The system utilizes the **LAMP (Linux, Apache, MySQL, PHP)** stack, which is industry-standard and highly reliable. By using a custom MVC approach, the codebase is modular, making it easy to maintain or port to higher-performance servers as the user base grows.
 
 ### II. Operational Feasibility
-TimeBuddy automates the most tedious part of a service business: **Communication**. By providing real-time availability and automated notifications, it eliminates double-bookings and reduces "no-shows" via deposit requirements. It is easy for non-technical providers to use, making it operationally superior to manual methods.
+TimeBuddy automates the most tedious part of a service business: **Communication**. By providing real-time availability and automated 24/7 reminder sequences, it eliminates double-bookings and significantly reduces "no-shows".
 
 ### III. Economic Feasibility
 As an open-source technology project, the development and hosting costs are minimal. For providers, the small commission or subscription model provides high ROI by filling empty slots and securing revenue through advance payments.
@@ -77,7 +78,7 @@ TimeBuddy is designed with expansion in mind. Future versions will include:
 3.  **Staff/Employee Management**: Allowing larger businesses (e.g., multi-chair salons) to manage multiple employees under one profile.
 4.  **Multi-Language Support**: Localization to expand into diverse global markets.
 5.  **Inventory Management**: A built-in POS (Point of Sale) system for providers to sell physical products alongside services.
-6.  **WhatsApp Integration**: Automated booking reminders and confirmations sent directly to the customer's WhatsApp.
+6.  **WhatsApp Integration**: Expanding automated booking reminders to WhatsApp (currently email-based).
 
 ---
 

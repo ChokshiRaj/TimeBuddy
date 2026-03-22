@@ -281,6 +281,20 @@ Behavior:
 - Logged-in customers and providers can submit support messages
 - Customers are redirected back to `/customer/profile` after successful submission
 
+### 3.13 Automated Reminders
+
+TimeBuddy includes a background **Reminder Engine** to reduce no-shows.
+
+**Reminder Schedule:**
+- **24-Hour Reminder**: Sent 1 day before the appointment (if booked > 30 hours in advance).
+- **6-Hour Reminder**: Sent as a mid-day nudge (if booked > 8 hours in advance).
+- **30-Minute Reminder**: A final "Ready?" alert sent to all confirmed appointments.
+
+**Technicals:**
+- Reminders are sent via **Email** using the `MailService`.
+- Logic is managed by `app/services/ReminderService.php`.
+- Execution is triggered by a cron script: `scripts/run_reminders.php`.
+
 ## 4. Role Workflow
 
 Typical customer journey:
