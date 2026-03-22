@@ -1,6 +1,6 @@
 <?php
 
-class ReminderService
+class ReminderEngine
 {
     private $db;
     private $mailer;
