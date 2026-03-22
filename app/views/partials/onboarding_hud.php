@@ -1,4 +1,4 @@
-<?php if (isset($onboarding) && !$onboarding['is_onboarded']): ?>
+<?php if (isset($onboarding) && !$onboarding['is_onboarded'] && !$onboarding['is_launch_ready']): ?>
     <!-- Professional Onboarding HUD -->
     <div class="onboarding-hud" style="background: #ffffff; border-bottom: 2px solid #3b7d7a; padding: 15px 0; margin-bottom: 30px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
         <div class="container">

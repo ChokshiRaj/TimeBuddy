@@ -44,7 +44,7 @@ class ProviderController extends Controller
 
         // --- NEW: Professional Onboarding Check ---
         $onboarding = $this->getOnboardingStatus($providerId);
-        if (!$onboarding['is_launch_ready'] && !$onboarding['is_onboarded']) {
+        if (!$onboarding['is_onboarded']) {
             $data = ['onboarding' => $onboarding];
             $this->view('provider/onboarding_dashboard', $data);
             return;
