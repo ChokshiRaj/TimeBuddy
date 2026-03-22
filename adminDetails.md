@@ -233,7 +233,7 @@ Admin can do:
 
 Provider moderation lifecycle handled by admin:
 - New provider registration creates a `users` record with `role = provider` and `status = pending`
-- Admin approves provider to `active`
+- Admin approves provider to `active`. **Note:** After approval, the provider enters the *Business Launchpad* (onboarding) phase.
 - Admin can later move provider to `suspended`
 - Admin can reactivate suspended providers
 - Admin can reject applications with a rejection reason

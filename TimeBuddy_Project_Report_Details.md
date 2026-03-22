@@ -40,6 +40,7 @@ Empowered with tools to digitize and grow their service-based business.
 - **Advanced Payment Logic**: Set custom deposit rules (Fixed/Percentage) and time-based refund policies.
 - **CRM Integration**: Private client management with internal notes and booking history tracking.
 - **Interactive Calendar**: Full-screen appointment management with drag-and-drop awareness.
+- **Business Launchpad**: A structured 0-100% onboarding flow (Identity, Operations, Availability) ensuring professional service quality before taking live bookings.
 
 ### C. Customer (The End User)
 A frictionless discovery and booking journey.

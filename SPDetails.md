@@ -245,6 +245,23 @@ Rejected-provider behavior:
 Pending-provider behavior:
 - Provider can access only the waiting page until admin approval
 
+### 3.11 Business Launchpad (Onboarding)
+
+Route:
+- `GET /provider/dashboard` (Redirects to Launchpad if not onboarded)
+- `POST /provider/launchBusiness`
+
+Features:
+- **Progress Tracking**: Providers see a real-time completion percentage (0-100%) based on Identity, Operations, and Availability.
+- **Onboarding HUD**: A sticky progression bar visible on sub-pages (Profile, Settings, Schedule) until 100% completion.
+- **Launch Constraint**: Providers can navigate sub-pages to complete setup but cannot access the full analytics dashboard until they "Launch."
+- **Launch Button**: Becomes active only when all 3 major steps (Identity, Operations, Availability) are confirmed complete.
+
+Onboarding Requirements:
+- **Identity**: Phone, Address, and Years of Experience must be set in `provider_profiles`.
+- **Operations**: Razorpay Key ID and Secret must be configured in `provider_settings`.
+- **Availability**: At least one schedule entry must exist in `provider_schedules`.
+
 ## 4. Role Workflow
 
 Provider lifecycle:
@@ -252,7 +269,9 @@ Provider lifecycle:
 2. `User::register()` stores the user as `role = provider` and `status = pending`
 3. `provider_profiles` record is created with business information and slug
 4. Admin approves, rejects, suspends, or reactivates the provider
-5. Active provider manages services, schedule, settings, and bookings
+5. **Onboarding Phase**: Approved providers enter the *Business Launchpad*. They must complete Identity, Operations, and Availability setup.
+6. **Business Launch**: Once 100% ready, the provider clicks "Launch My Business Profile." This sets `is_onboarded = 1`.
+7. **Full Operation**: The provider gains access to the full analytics dashboard and their services become publicly bookable. Managing services, schedule, settings, and bookings continues as normal.
 
 Booking-side participation:
 - Provider does not create customer bookings directly
@@ -278,7 +297,7 @@ Core provider tables:
 
 Fields especially relevant to provider workflows:
 - `users.status`
-- `provider_profiles.slug`, `provider_profiles.rejection_reason`
+- `provider_profiles.slug`, `provider_profiles.rejection_reason`, `provider_profiles.is_onboarded`
 - `services.slug`, `services.service_mode_id`, `services.image_path`, `services.image_path_2`, `services.image_path_3`
 - `appointments.status`, `appointments.selected_mode_id`, `appointments.reschedule_count`, `appointments.advance_paid`, `appointments.remaining_amount`
 - `provider_settings.auto_confirm`, `provider_settings.advance_payment_option_id`, `provider_settings.refund_policy`
