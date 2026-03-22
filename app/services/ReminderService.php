@@ -9,7 +9,7 @@ class ReminderService
     {
         $database = new Database();
         $this->db = $database->getConnection();
-        require_once 'app/services/MailService.php';
+        require_once __DIR__ . '/MailService.php';
         $this->mailer = new MailService();
     }
 

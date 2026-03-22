@@ -7,7 +7,7 @@
 
 // Load necessary files
 require_once __DIR__ . '/../app/config/Database.php';
-require_once __DIR__ . '/../app/config/Model.php';
+require_once __DIR__ . '/../app/Core/Model.php';
 require_once __DIR__ . '/../helpers.php';
 require_once __DIR__ . '/../app/services/MailService.php';
 require_once __DIR__ . '/../app/services/ReminderService.php';
