@@ -68,6 +68,8 @@ class MailService
                 $html = str_replace("{{" . $key . "}}", $value, $html);
             }
 
+            $this->mail->clearAddresses();
+            $this->mail->clearAttachments();
             $this->mail->addAddress($toEmail);
             $this->mail->isHTML(true);
             $this->mail->Subject = $templateData['subject'];

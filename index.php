@@ -1,6 +1,12 @@
 <?php
 define('BASE_URL', '/TimeBuddy');
 
+// Security Headers — applied to every page
+header('X-Frame-Options: SAMEORIGIN');
+header('X-Content-Type-Options: nosniff');
+header('X-XSS-Protection: 1; mode=block');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+
 // Fix for XAMPP session permission issues
 if (!file_exists(__DIR__ . '/sessions')) {
     mkdir(__DIR__ . '/sessions', 0777, true);

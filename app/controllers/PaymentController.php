@@ -264,13 +264,20 @@ class PaymentController extends Controller
             return;
         }
 
-        if ($webhookSecret) {
-            $expectedSignature = hash_hmac('sha256', $payload, $webhookSecret);
-            if (!hash_equals($expectedSignature, $signature)) {
-                http_response_code(403);
-                echo 'Invalid Signature';
-                return;
-            }
+        // SECURITY: If no webhook secret is configured, reject the request.
+        // Accepting unverified webhooks would allow anyone to fake payment events.
+        if (!$webhookSecret) {
+            http_response_code(500);
+            error_log('Razorpay webhook rejected: no webhook secret configured.');
+            echo 'Webhook secret not configured.';
+            return;
+        }
+
+        $expectedSignature = hash_hmac('sha256', $payload, $webhookSecret);
+        if (!hash_equals($expectedSignature, $signature)) {
+            http_response_code(403);
+            echo 'Invalid Signature';
+            return;
         }
 
         $data = json_decode($payload, true);
@@ -586,13 +593,19 @@ class PaymentController extends Controller
     private function processRefundWebhook($gatewayPaymentId, $refundId, $refundAmount)
     {
         $stmt = $this->db->prepare("
-            SELECT id, appointment_id FROM payments WHERE gateway_payment_id = ?
+            SELECT id, appointment_id, status FROM payments WHERE gateway_payment_id = ?
         ");
         $stmt->execute([$gatewayPaymentId]);
         $payment = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$payment)
             return;
+
+        // Idempotency guard: skip if already processed
+        if ($payment['status'] === 'refunded') {
+            error_log("Webhook: Refund {$refundId} already recorded for payment {$payment['id']} — skipping.");
+            return;
+        }
 
         $this->db->prepare("
             UPDATE payments SET status = 'refunded', refund_id = ?, refund_amount = ? WHERE id = ?
@@ -680,8 +693,11 @@ class PaymentController extends Controller
         $canCancel = true;
         $blockReason = '';
 
-        $hoursRemaining = ($apptTimestamp - time()) / 3600;
-        if ($hoursRemaining < 24 && $providerPolicy === 'strict') {
+        // Calculate hours remaining regardless of policy (fix: $apptTimestamp only set in 'standard' else branch)
+        $apptTimestampForCancel = strtotime($data['appointment_date'] . ' ' . $data['start_time']);
+        $hoursRemainingForCancel = ($apptTimestampForCancel - time()) / 3600;
+
+        if ($hoursRemainingForCancel < 24 && $providerPolicy === 'strict') {
             $canCancel = false;
             $blockReason = "This provider requires at least 24 hours notice.";
         }
