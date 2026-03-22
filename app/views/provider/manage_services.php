@@ -84,7 +84,7 @@
 <body>
     <?php include 'app/views/partials/header.php'; ?>
 
-    <div class="container" style="margin-top: 30px;">
+    <div class="container" style="margin-top: 5px;">
         <?php if (isset($_GET['success'])): ?>
             <div class="alert alert-success alert-dismissible" role="alert" style="margin-top: 20px;">
                 <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>

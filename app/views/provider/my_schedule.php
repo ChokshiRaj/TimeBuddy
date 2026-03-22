@@ -15,7 +15,7 @@
         }
 
         .container {
-            padding-top: 30px;
+            padding-top: 10px;
             padding-bottom: 50px;
         }
 
@@ -215,7 +215,7 @@
     <?php include 'app/views/partials/header.php'; ?>
     <?php include 'app/views/partials/onboarding_hud.php'; ?>
 
-    <div class="container" style="margin-top: 20px;">
+    <div class="container">
         <?php if (isset($_GET['success'])): ?>
                 <div class="alert alert-success alert-dismissible" role="alert">
                     <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>

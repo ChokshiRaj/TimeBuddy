@@ -367,7 +367,7 @@
     <?php include 'app/views/partials/header.php'; ?>
     <?php include 'app/views/partials/onboarding_hud.php'; ?>
 
-    <div class="container" style="margin-top: 40px; margin-bottom: 60px;">
+    <div class="container" style="margin-top: 10px; margin-bottom: 60px;">
         <?php if (isset($_GET['success'])): ?>
             <div class="alert-premium alert-success-premium">
                 <i class="fa-solid fa-circle-check"></i>
