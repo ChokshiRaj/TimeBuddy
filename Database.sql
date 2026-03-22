@@ -71,7 +71,7 @@ CREATE TABLE `provider_profiles` (
   CONSTRAINT `provider_profiles_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `provider_profiles_ibfk_2` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-ALTER TABLE provider_profiles ADD COLUMN is_onboarded BOOLEAN DEFAULT 0
+ALTER TABLE provider_profiles ADD COLUMN is_onboarded BOOLEAN DEFAULT 0;
 -- --------------------------------------------------------
 
 --
@@ -172,6 +172,9 @@ CREATE TABLE `appointments` (
   `cancelled_by` enum('customer','provider','admin') DEFAULT NULL,
   `client_note` text DEFAULT NULL,
   `reschedule_count` int(11) DEFAULT 0,
+  `remind_24h_sent` tinyint(1) DEFAULT 0,
+  `remind_6h_sent` tinyint(1) DEFAULT 0,
+  `remind_30m_sent` tinyint(1) DEFAULT 0,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   KEY `customer_id` (`customer_id`),
