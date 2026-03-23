@@ -807,7 +807,7 @@
                                 <?= htmlspecialchars($service['service_description'] ?? 'Highly professional service provided with care and expertise.') ?>
                             </div>
                             <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <a href="<?= BASE_URL ?>/booking/provider/<?= $service['provider_id'] ?>"
+                                <a href="<?= BASE_URL ?>/booking/provider/<?= $service['provider_id'] ?>?from_service=<?= $service['id'] ?>"
                                     class="btn-view-profile">
                                     View Profile
                                 </a>

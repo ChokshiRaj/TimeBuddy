@@ -307,6 +307,12 @@ class BookingController extends Controller
         $stmt->execute(['pid' => $id]);
         $total_bookings = $stmt->fetchColumn();
 
+        // Check if we came from a specific service to provide contextual breadcrumb back
+        $contextService = null;
+        if (isset($_GET['from_service'])) {
+            $contextService = $serviceModel->getById((int)$_GET['from_service'], $id);
+        }
+
         $this->view('booking/provider', [
             'profile' => $profile,
             'services' => $services,
@@ -315,7 +321,8 @@ class BookingController extends Controller
             'stats' => $stats,
             'total_bookings' => $total_bookings,
             'customer_count' => $customer_count,
-            'schedule' => $weeklySchedule
+            'schedule' => $weeklySchedule,
+            'contextService' => $contextService
         ]);
     }
 

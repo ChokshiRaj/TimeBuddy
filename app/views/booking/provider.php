@@ -660,8 +660,17 @@
         <div class="breadcrumb-wrap">
             <a href="<?= BASE_URL ?>">TimeBuddy</a>
             <i class="fa-solid fa-chevron-right"></i>
-            <a
-                href="<?= BASE_URL ?>/booking/browse"><?= htmlspecialchars($profile['category_name'] ?? 'Professional') ?></a>
+            <a href="<?= BASE_URL ?>/booking/browse?category_id=<?= $profile['category_id'] ?>">
+                <?= htmlspecialchars($profile['category_name'] ?? 'Professional') ?>
+            </a>
+            
+            <?php if (isset($contextService) && $contextService): ?>
+                <i class="fa-solid fa-chevron-right"></i>
+                <a href="<?= BASE_URL ?>/booking/service/<?= $contextService['id'] ?>">
+                    <?= htmlspecialchars($contextService['service_name']) ?>
+                </a>
+            <?php endif; ?>
+
             <i class="fa-solid fa-chevron-right"></i>
             <span><?= htmlspecialchars($profile['full_name']) ?></span>
         </div>
