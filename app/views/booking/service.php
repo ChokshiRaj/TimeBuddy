@@ -392,7 +392,9 @@
         }
 
         .feature-item i {
-            display: none;
+            font-size: 14px;
+            width: 20px;
+            text-align: center;
         }
 
         .btn-booking-main {
@@ -748,11 +750,11 @@
                                 <label>Delivery Method</label>
                                 <span style="color: var(--primary-color); font-weight: 700;">
                                     <?php if ($isHybrid): ?>
-                                        <i class="fa fa-refresh" style="font-size: 12px; margin-right: 4px;"></i> Flexible: Home or Office
+                                        <i class="fa-solid fa-arrows-rotate" style="font-size: 12px; margin-right: 4px;"></i> Flexible: Home or Office
                                     <?php elseif ($isHome): ?>
-                                        <i class="fa fa-home" style="font-size: 12px; margin-right: 4px;"></i> Home Service Only
+                                        <i class="fa-solid fa-house" style="font-size: 12px; margin-right: 4px;"></i> Home Service Only
                                     <?php else: ?>
-                                        <i class="fa fa-building" style="font-size: 12px; margin-right: 4px;"></i> Office Visit Only
+                                        <i class="fa-solid fa-building" style="font-size: 12px; margin-right: 4px;"></i> Office Visit Only
                                     <?php endif; ?>
                                 </span>
                             </div>
@@ -769,10 +771,10 @@
 
                         <div class="feature-list">
                             <div class="feature-item">
-                                Secure online payment
+                                <?= ($service['auto_confirm'] ?? 1) ? 'Instant confirmation' : 'Provider reviews booking' ?>
                             </div>
                             <div class="feature-item">
-                                Instant confirmation
+                                Secure online payment
                             </div>
                             <div class="feature-item">
                                 Free cancellation up to 24h
@@ -846,7 +848,7 @@
                                 </div>
                             <?php endif; ?>
                             <div class="feature-item">
-                                Instant confirmation
+                                <?= ($service['auto_confirm'] ?? 1) ? 'Instant confirmation' : 'Provider reviews booking' ?>
                             </div>
                         </div>
 

@@ -71,7 +71,7 @@ class BookingController extends Controller
 
         // Enhanced query to get more provider info and SERVICE SPECIFIC RATING
         $sql = "SELECT s.*, c.name as category_name, p.business_name, p.service_description, p.address as business_address, p.years_experience,
-                       p.latitude, p.longitude, sm.name as mode_name,
+                       p.latitude, p.longitude, ps.auto_confirm, sm.name as mode_name,
                        u.full_name as provider_name, u.email as provider_email, u.avatar as provider_avatar,
                                               (SELECT COALESCE(AVG(rating), 0) FROM reviews WHERE service_id = s.id AND status = 'approved') as service_avg_rating,
                        (SELECT COUNT(*) FROM reviews WHERE service_id = s.id AND status = 'approved') as service_total_reviews,
@@ -87,6 +87,7 @@ class BookingController extends Controller
                 JOIN categories c ON s.category_id = c.id
                 JOIN provider_profiles p ON s.provider_id = p.user_id
                 JOIN users u ON s.provider_id = u.id
+                LEFT JOIN provider_settings ps ON s.provider_id = ps.provider_id
                 LEFT JOIN service_modes sm ON s.service_mode_id = sm.id
                 WHERE s.id = :id AND s.status = 'active'";
 
