@@ -64,6 +64,7 @@ CREATE TABLE `provider_profiles` (
   `website_link` varchar(255) DEFAULT NULL,
   `status` enum('pending','active','suspended','rejected') DEFAULT 'pending',
   `rejection_reason` text DEFAULT NULL,
+  `is_onboarded` tinyint(1) DEFAULT 0,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   KEY `user_id` (`user_id`),
@@ -71,7 +72,6 @@ CREATE TABLE `provider_profiles` (
   CONSTRAINT `provider_profiles_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `provider_profiles_ibfk_2` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-ALTER TABLE provider_profiles ADD COLUMN is_onboarded BOOLEAN DEFAULT 0;
 -- --------------------------------------------------------
 
 --
@@ -168,6 +168,7 @@ CREATE TABLE `appointments` (
   `total_amount` decimal(10,2) DEFAULT 0.00,
   `advance_paid` decimal(10,2) DEFAULT 0.00,
   `remaining_amount` decimal(10,2) DEFAULT 0.00,
+  `service_address` text DEFAULT NULL,
   `cancellation_reason` text DEFAULT NULL,
   `cancelled_by` enum('customer','provider','admin') DEFAULT NULL,
   `client_note` text DEFAULT NULL,
@@ -227,6 +228,9 @@ CREATE TABLE `provider_settings` (
   `terms_conditions` text DEFAULT NULL,
   `privacy_policy` text DEFAULT NULL,
   `refund_policy` enum('standard','strict','flexible') DEFAULT 'standard',
+  `razorpay_key_id` varchar(100) DEFAULT NULL,
+  `razorpay_key_secret` varchar(100) DEFAULT NULL,
+  `razorpay_webhook_secret` varchar(100) DEFAULT NULL,
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
   UNIQUE KEY `provider_id` (`provider_id`),
