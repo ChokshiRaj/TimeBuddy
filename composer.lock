@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "541ae02af5b7b9c7fe3341ca813f4dd3",
+    "content-hash": "607f7dd74e37f48c30033d5eb97eb692",
     "packages": [
         {
             "name": "dompdf/dompdf",
@@ -719,6 +719,71 @@
                 }
             ],
             "time": "2025-08-23T21:21:41+00:00"
+        },
+        {
+            "name": "luoksstudios/translate",
+            "version": "1.6.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/LUOKSSTUDIOS/translate.git",
+                "reference": "860b8c3f856218470ca272576007f84f18dbef4f"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/LUOKSSTUDIOS/translate/zipball/860b8c3f856218470ca272576007f84f18dbef4f",
+                "reference": "860b8c3f856218470ca272576007f84f18dbef4f",
+                "shasum": ""
+            },
+            "require": {
+                "ext-curl": "*",
+                "ext-json": "*",
+                "php": ">=7.4"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^10.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "LuoksStudios\\Translate\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Chokshi Raj",
+                    "email": "chokshiraj@gmail.com",
+                    "homepage": "https://github.com/chokshiraj"
+                },
+                {
+                    "name": "LUOKS STUDIOS",
+                    "email": "hello@luoksstudios.com",
+                    "homepage": "https://luoksstudios.com"
+                }
+            ],
+            "description": "Fast PHP translation library for 25+ languages including all Indian languages. By LUOKS STUDIOS.",
+            "keywords": [
+                "gujarati",
+                "hindi",
+                "i18n",
+                "indian languages",
+                "localization",
+                "luoks",
+                "luoksstudios",
+                "marathi",
+                "multilingual",
+                "php",
+                "translation",
+                "translator"
+            ],
+            "support": {
+                "issues": "https://github.com/LUOKSSTUDIOS/translate/issues",
+                "source": "https://github.com/LUOKSSTUDIOS/translate/tree/1.6.3"
+            },
+            "time": "2026-02-28T09:18:33+00:00"
         },
         {
             "name": "masterminds/html5",

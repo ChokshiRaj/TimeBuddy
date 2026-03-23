@@ -303,3 +303,9 @@ $site_name = getSetting('site_name') ?: 'TimeBuddy';
         }
     }
 </style>
+
+<?php
+/*
+use LuoksStudios\Translate\Widget;
+Widget::inject(['defaultLang' => 'hi']);*/
+?>
