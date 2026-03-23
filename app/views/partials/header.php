@@ -105,19 +105,19 @@ $dotColors = [
 
             <?php elseif ($user_role == 'provider'): ?>
                 <li class="tb-nav__item <?= isActive('/provider/dashboard') ?>">
-                    <a href="<?= BASE_URL ?>/provider/dashboard"><i class="fa fa-th-large"></i> Dashboard</a>
+                    <a href="<?= BASE_URL ?>/provider/dashboard"><i class="fa-solid fa-gauge"></i> Dashboard</a>
                 </li>
                 <li class="tb-nav__item <?= isActive('/provider/calendar') ?>">
                     <a href="<?= BASE_URL ?>/provider/calendar"><i class="fa fa-calendar"></i> Calendar</a>
                 </li>
                 <li class="tb-nav__item <?= isActive('/provider/mySchedule') ?>">
-                    <a href="<?= BASE_URL ?>/provider/mySchedule"><i class="fa fa-clock-o"></i> My Schedule</a>
+                    <a href="<?= BASE_URL ?>/provider/mySchedule"><i class="fa-regular fa-clock"></i> My Schedule</a>
                 </li>
                 <li class="tb-nav__item <?= isActive('/provider/services') ?>">
-                    <a href="<?= BASE_URL ?>/provider/services"><i class="fa fa-list-ul"></i> My Services</a>
+                    <a href="<?= BASE_URL ?>/provider/services"><i class="fa-solid fa-list-ul"></i> My Services</a>
                 </li>
                 <li class="tb-nav__item <?= isActive('/provider/clients') ?>">
-                    <a href="<?= BASE_URL ?>/provider/clients"><i class="fa fa-address-book"></i> Clients</a>
+                    <a href="<?= BASE_URL ?>/provider/clients"><i class="fa-solid fa-address-book"></i> Clients</a>
                 </li>
                 <li class="tb-nav__item <?= isActive('/provider/profile') ?>">
                     <a href="<?= BASE_URL ?>/provider/profile" class="tb-profile-link">
@@ -133,7 +133,7 @@ $dotColors = [
 
             <?php elseif ($user_role == 'customer'): ?>
                 <li class="tb-nav__item <?= isActive('/customer/bookings') ?>">
-                    <a href="<?= BASE_URL ?>/customer/bookings"><i class="fa fa-calendar-check-o"></i> My Bookings</a>
+                    <a href="<?= BASE_URL ?>/customer/bookings"><i class="fa-regular fa-calendar-check"></i> My Bookings</a>
                 </li>
                 <li class="tb-nav__item <?= isActive('/customer/profile') ?>">
                     <a href="<?= BASE_URL ?>/customer/profile" class="tb-profile-link">
@@ -248,7 +248,7 @@ $dotColors = [
             <?php if ($user_role == 'admin'): ?>
                 <li><a href="<?= BASE_URL ?>/"><i class="fa fa-home"></i> Home</a></li>
                 <li><a href="<?= BASE_URL ?>/admin/dashboard" class="<?= isActive('/admin/dashboard') ?>"><i
-                            class="fa fa-dashboard"></i> Dashboard</a></li>
+                            class="fa-solid fa-gauge"></i> Dashboard</a></li>
                 <li><a href="<?= BASE_URL ?>/admin/advancePaymentOptions"
                         class="<?= isActive('/admin/advancePaymentOptions') ?>"><i class="fa fa-credit-card"></i> Advance
                         Payments</a></li>
@@ -269,15 +269,15 @@ $dotColors = [
 
             <?php elseif ($user_role == 'provider'): ?>
                 <li><a href="<?= BASE_URL ?>/provider/dashboard" class="<?= isActive('/provider/dashboard') ?>"><i
-                            class="fa fa-th-large"></i> Dashboard</a></li>
+                            class="fa-solid fa-gauge"></i> Dashboard</a></li>
                 <li><a href="<?= BASE_URL ?>/provider/calendar" class="<?= isActive('/provider/calendar') ?>"><i
                             class="fa fa-calendar"></i> Calendar</a></li>
                 <li><a href="<?= BASE_URL ?>/provider/mySchedule" class="<?= isActive('/provider/mySchedule') ?>"><i
-                            class="fa fa-clock-o"></i> My Schedule</a></li>
+                            class="fa-regular fa-clock"></i> My Schedule</a></li>
                 <li><a href="<?= BASE_URL ?>/provider/services" class="<?= isActive('/provider/services') ?>"><i
-                            class="fa fa-list-ul"></i> My Services</a></li>
+                            class="fa-solid fa-list-ul"></i> My Services</a></li>
                 <li><a href="<?= BASE_URL ?>/provider/clients" class="<?= isActive('/provider/clients') ?>"><i
-                            class="fa fa-address-book"></i> Clients</a></li>
+                            class="fa-solid fa-address-book"></i> Clients</a></li>
                 <li>
                     <a href="<?= BASE_URL ?>/provider/profile" class="<?= isActive('/provider/profile') ?>">
                         <?php if (!empty($current_user['avatar'])): ?>
@@ -292,7 +292,7 @@ $dotColors = [
 
             <?php elseif ($user_role == 'customer'): ?>
                 <li><a href="<?= BASE_URL ?>/customer/bookings" class="<?= isActive('/customer/bookings') ?>"><i
-                            class="fa fa-calendar-check-o"></i> My Bookings</a></li>
+                            class="fa-regular fa-calendar-check"></i> My Bookings</a></li>
                 <li>
                     <a href="<?= BASE_URL ?>/customer/profile" class="<?= isActive('/customer/profile') ?>">
                         <?php if (!empty($current_user['avatar'])): ?>

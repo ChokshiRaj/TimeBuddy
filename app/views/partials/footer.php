@@ -46,7 +46,7 @@ $site_name = getSetting('site_name') ?: 'TimeBuddy';
                             <li><a href="<?= url('/admin/settings') ?>">Global Settings</a></li>
                             <li><a href="<?= url('/admin/categories') ?>">Categories</a></li>
                         <?php elseif ($user_role === 'provider'): ?>
-                            <li><a href="<?= url('/provider/manage_services') ?>">My Services</a></li>
+                            <li><a href="<?= url('/provider/services') ?>">My Services</a></li>
                             <li><a href="<?= url('/provider/calendar') ?>">Booking Calendar</a></li>
                             <li><a href="<?= url('/provider/clients') ?>">Client Directory</a></li>
                         <?php else: ?>
