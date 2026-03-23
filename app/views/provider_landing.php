@@ -8,28 +8,38 @@
 
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
     <style>
         :root {
-            --brand-primary: #3b7d7a;
-            --brand-primary-dark: #2d615e;
-            --brand-dark: #0f172a;
-            --brand-accent: #f59e0b;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --bg-light: #f8fafc;
+            --teal: #3b7d7a;
+            --teal-dark: #2a5c5a;
+            --teal-light: #e8f4f3;
+            --teal-glow: rgba(59, 125, 122, 0.12);
+            --ink: #0f172a;
+            --ink-mid: #334155;
+            --ink-muted: #64748b;
+            --ink-faint: #f8fafc;
             --white: #ffffff;
-            --danger: #ef4444;
-            --success: #10b981;
-            --border-color: #e2e8f0;
+            --border: #e2e8f0;
+            --gold: #f59e0b;
+            --radius-sm: 12px;
+            --radius-md: 20px;
+            --radius-lg: 32px;
+            --radius-xl: 48px;
+            --shadow-card: 0 10px 40px rgba(0, 0, 0, 0.04);
+            --shadow-lift: 0 20px 60px rgba(15, 23, 42, 0.12);
+            --font-display: 'DM Serif Display', Georgia, serif;
+            --font-body: 'Outfit', system-ui, sans-serif;
+            --transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         body {
-            font-family: 'Inter', sans-serif;
-            color: var(--text-main);
+            font-family: var(--font-body);
+            color: var(--ink);
             background-color: var(--white);
             overflow-x: hidden;
             line-height: 1.6;
@@ -41,9 +51,9 @@
         h4,
         h5,
         h6 {
-            font-family: 'Montserrat', sans-serif;
-            font-weight: 800;
-            color: var(--brand-dark);
+            font-family: var(--font-display);
+            font-weight: 400;
+            color: var(--ink);
             margin-top: 0;
             letter-spacing: -0.02em;
         }
@@ -57,11 +67,11 @@
             padding: 16px 36px;
             font-size: 16px;
             font-weight: 700;
-            border-radius: 14px;
-            background: var(--brand-primary);
+            border-radius: var(--radius-md);
+            background: var(--teal);
             color: var(--white) !important;
             text-decoration: none !important;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all var(--transition);
             box-shadow: 0 10px 25px rgba(59, 125, 122, 0.3);
             border: none;
             display: inline-flex;
@@ -71,7 +81,7 @@
         }
 
         .btn-premium:hover {
-            background: var(--brand-primary-dark);
+            background: var(--teal-dark);
             transform: translateY(-3px);
             box-shadow: 0 15px 35px rgba(59, 125, 122, 0.4);
         }
@@ -80,12 +90,12 @@
             padding: 16px 36px;
             font-size: 16px;
             font-weight: 700;
-            border-radius: 14px;
+            border-radius: var(--radius-md);
             background: transparent;
-            color: var(--brand-primary) !important;
-            border: 2px solid var(--brand-primary);
+            color: var(--teal) !important;
+            border: 2px solid var(--teal);
             text-decoration: none !important;
-            transition: all 0.3s;
+            transition: all var(--transition);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -93,14 +103,14 @@
         }
 
         .btn-outline-premium:hover {
-            background: rgba(59, 125, 122, 0.05);
+            background: var(--teal-light);
             transform: translateY(-3px);
         }
 
         /* Hero Section */
         .hero-section {
             padding: 140px 0 80px;
-            background: radial-gradient(circle at top right, #f0f7f7 0%, #ffffff 60%);
+            background: radial-gradient(circle at top right, var(--teal-light) 0%, #ffffff 60%);
             position: relative;
             overflow: hidden;
         }
@@ -110,8 +120,8 @@
             align-items: center;
             gap: 8px;
             padding: 8px 16px;
-            background: #eef5f4;
-            color: var(--brand-primary);
+            background: var(--teal-light);
+            color: var(--teal);
             border-radius: 50px;
             font-weight: 700;
             font-size: 13px;
@@ -130,17 +140,18 @@
             line-height: 1.1;
             margin-bottom: 24px;
             letter-spacing: -2px;
-            font-weight: 900;
+            font-weight: 400;
+            font-family: var(--font-display);
         }
 
         .hero-title span {
-            color: var(--brand-primary);
+            color: var(--teal);
             position: relative;
         }
 
         .hero-description {
             font-size: 20px;
-            color: var(--text-muted);
+            color: var(--ink-muted);
             margin-bottom: 40px;
             max-width: 600px;
             margin-left: auto;
@@ -210,7 +221,7 @@
         /* Logo Cloud */
         .logo-cloud {
             padding: 40px 0;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border);
             background: var(--white);
         }
 
@@ -219,7 +230,7 @@
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 2px;
-            color: var(--text-muted);
+            color: var(--ink-muted);
             margin-bottom: 20px;
         }
 
@@ -237,18 +248,19 @@
         .trusted-stat h4 {
             font-size: 36px;
             margin-bottom: 5px;
-            color: var(--brand-dark);
+            color: var(--ink);
+            font-family: var(--font-display);
         }
 
         .trusted-stat span {
-            color: var(--text-muted);
+            color: var(--ink-muted);
             font-weight: 500;
             font-size: 15px;
         }
 
         /* Comparison Section */
         .comparison-section {
-            background-color: var(--bg-light);
+            background-color: var(--ink-faint);
             padding: 100px 0;
         }
 
@@ -257,14 +269,14 @@
             border-radius: 24px;
             overflow: hidden;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05);
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border);
         }
 
         .comp-header {
             display: grid;
             grid-template-columns: 2fr 1fr 1fr;
             padding: 30px 40px;
-            background: var(--brand-dark);
+            background: var(--ink);
             color: var(--white);
             font-weight: 700;
             font-size: 18px;
@@ -274,32 +286,32 @@
             display: grid;
             grid-template-columns: 2fr 1fr 1fr;
             padding: 25px 40px;
-            border-bottom: 1px solid #f1f5f9;
+            border-bottom: 1px solid var(--border);
             align-items: center;
-            transition: background 0.3s;
+            transition: background var(--transition);
         }
 
         .comp-row:hover {
-            background: #f8fafc;
+            background: var(--ink-faint);
         }
 
         .comp-feature {
             font-weight: 700;
-            color: var(--text-main);
+            color: var(--ink);
             font-size: 16px;
         }
 
         .comp-manual {
-            color: var(--text-muted);
+            color: var(--ink-muted);
             text-align: center;
             font-weight: 500;
         }
 
         .comp-timebuddy {
-            color: var(--brand-primary);
+            color: var(--teal);
             text-align: center;
             font-weight: 800;
-            background: #eef5f4;
+            background: var(--teal-light);
             padding: 10px;
             border-radius: 12px;
         }
@@ -321,9 +333,9 @@
 
         .feature-tag {
             display: inline-block;
-            color: var(--brand-primary);
+            color: var(--teal);
             font-weight: 800;
-            background: #eef5f4;
+            background: var(--teal-light);
             padding: 6px 14px;
             border-radius: 8px;
             text-transform: uppercase;
@@ -350,14 +362,14 @@
             margin-bottom: 20px;
             font-size: 16px;
             font-weight: 500;
-            color: var(--text-main);
+            color: var(--ink);
         }
 
         .feature-list li i {
             position: absolute;
             left: 0;
             top: 2px;
-            color: var(--brand-primary);
+            color: var(--teal);
             font-size: 20px;
         }
 
@@ -366,16 +378,16 @@
             background: white;
             border-radius: 24px;
             box-shadow: 0 30px 60px rgba(0, 0, 0, 0.1);
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border);
             overflow: hidden;
         }
 
         .mockup-header {
-            background: #f1f5f9;
+            background: var(--ink-faint);
             padding: 15px 20px;
             display: flex;
             gap: 8px;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border);
         }
 
         .mockup-dot {
@@ -398,26 +410,26 @@
 
         /* Testimonials */
         .testimonial-section {
-            background: var(--bg-light);
+            background: var(--ink-faint);
         }
 
         .testimonial-card {
             background: var(--white);
             padding: 40px;
             border-radius: 24px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.03);
+            box-shadow: var(--shadow-card);
             margin-bottom: 30px;
-            border: 1px solid var(--border-color);
-            transition: transform 0.3s;
+            border: 1px solid var(--border);
+            transition: transform var(--transition);
         }
 
         .testimonial-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            box-shadow: var(--shadow-lift);
         }
 
         .testi-stars {
-            color: #f59e0b;
+            color: var(--gold);
             margin-bottom: 20px;
             font-size: 18px;
         }
@@ -427,7 +439,7 @@
             align-items: center;
             gap: 15px;
             margin-top: 25px;
-            border-top: 1px solid #f1f5f9;
+            border-top: 1px solid var(--border);
             padding-top: 20px;
         }
 
@@ -440,98 +452,16 @@
 
         .testi-text {
             font-size: 18px;
-            color: var(--brand-dark);
+            color: var(--ink);
             line-height: 1.6;
             font-weight: 500;
-        }
-
-        /* Pricing Section */
-        .pricing-section {
-            background: var(--brand-dark);
-            color: var(--white);
-            padding: 120px 0;
-        }
-
-        .pricing-section h2 {
-            color: var(--white);
-        }
-
-        .pricing-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 30px;
-            margin-top: 60px;
-        }
-
-        .pricing-card {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 50px 40px;
-            border-radius: 32px;
-            position: relative;
-            transition: all 0.4s ease;
-            backdrop-filter: blur(10px);
-        }
-
-        .pricing-card:hover {
-            border-color: rgba(255, 255, 255, 0.2);
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .pricing-card.featured {
-            background: var(--white);
-            color: var(--brand-dark);
-            transform: scale(1.05);
-            z-index: 2;
-        }
-
-        .pricing-card.featured h3,
-        .pricing-card.featured .price {
-            color: var(--brand-dark);
-        }
-
-        .price {
-            font-size: 56px;
-            font-weight: 900;
-            margin: 25px 0;
-        }
-
-        .price span {
-            font-size: 16px;
-            font-weight: 500;
-            opacity: 0.7;
-        }
-
-        .pricing-card.featured .price span {
-            opacity: 0.5;
-        }
-
-        .price-list {
-            list-style: none;
-            padding: 0;
-            margin: 30px 0 40px;
-            text-align: left;
-        }
-
-        .price-list li {
-            padding: 12px 0;
-            font-size: 16px;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .pricing-card.featured .price-list li {
-            border-color: rgba(0, 0, 0, 0.05);
         }
 
         /* FAQ */
         .faq-item {
             margin-bottom: 15px;
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
             background: var(--white);
             overflow: hidden;
         }
@@ -544,16 +474,16 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            color: var(--brand-dark);
+            color: var(--ink);
         }
 
         .faq-question:hover {
-            color: var(--brand-primary);
+            color: var(--teal);
         }
 
         .faq-answer {
             padding: 0 30px 25px;
-            color: var(--text-muted);
+            color: var(--ink-muted);
             font-size: 16px;
             line-height: 1.6;
             display: none;
@@ -561,10 +491,10 @@
 
         /* CTA */
         .bottom-cta {
-            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-dark) 100%);
+            background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
             padding: 100px 0;
             text-align: center;
-            color: white;
+            color: ivory;
             border-radius: 40px;
             margin: 100px 20px;
             position: relative;
@@ -593,7 +523,7 @@
 
         .bottom-cta .btn-premium {
             background: white;
-            color: var(--brand-dark) !important;
+            color: var(--ink) !important;
             font-size: 18px;
             position: relative;
             z-index: 2;
@@ -666,58 +596,48 @@
 
     <!-- Hero Section -->
     <section class="hero-section text-center">
-        <div class="container">
+        <div class="container" data-aos="fade-up">
             <span class="hero-badge"><i class="fa fa-star"></i> The Premium Tech Stack for Service Providers</span>
-            <h1 class="hero-title" style="max-width: 900px; margin-left:auto; margin-right:auto;">Run a <span>Fully
-                    Booked</span> Business on Autopilot.</h1>
-            <p class="hero-description">Eliminate the back-and-forth emails. Attract premium clients, automate your
-                entire schedule, and manage your revenue with zero friction.</p>
+            <h1 class="hero-title">Automate Your Booking.<br><span>Scale Your Business.</span></h1>
+            <p class="hero-description">Stop managing appointments via messy DMs and calls. TimeBuddy gives you a
+                professional digital storefront with automated scheduling, payments, and client management.</p>
 
             <div class="hero-buttons">
-                <a href="<?= BASE_URL ?>/auth/registerProvider" class="btn-premium">
-                    Get Started Free <i class="fa fa-arrow-right"></i>
-                </a>
-                <a href="#features" class="btn-outline-premium">
-                    See Features
-                </a>
+                <a href="<?= BASE_URL ?>/auth/registerProvider" class="btn-premium">Get Started for Free <i
+                        class="fa fa-arrow-right"></i></a>
+                <a href="#how-it-works" class="btn-outline-premium">See How it Works</a>
             </div>
 
-            <div class="row" style="margin-top: 60px;">
-                <div class="col-md-10 col-md-offset-1">
-                    <div class="hero-image-container">
-                        <!-- Using high quality unsplash image for hero -->
-                        <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80"
-                            alt="Professional Business Owner" class="hero-main-img">
-
-                        <div class="floating-card card-1">
-                            <div style="display: flex; align-items: center; gap: 15px;">
-                                <div
-                                    style="width: 45px; height: 45px; background: #dcfce7; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--success); font-size:20px;">
-                                    <i class="fa fa-calendar-check"></i>
-                                </div>
-                                <div style="text-align: left;">
-                                    <div style="font-weight: 800; font-size:16px;">New Booking!</div>
-                                    <div style="font-size: 13px; color: var(--text-muted); font-weight:500;">Hair
-                                        Styling - 10:00 AM</div>
-                                </div>
-                            </div>
+            <div class="hero-image-container" data-aos="zoom-in" data-aos-delay="200">
+                <div class="floating-card card-1">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div
+                            style="width:40px; height:40px; background:#e8f4f3; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#3b7d7a;">
+                            <i class="fa fa-check-circle"></i>
                         </div>
-
-                        <div class="floating-card card-2">
-                            <div style="display: flex; align-items: center; gap: 15px;">
-                                <div style="text-align: right;">
-                                    <div style="font-weight: 800; font-size:16px;">Monthly Revenue</div>
-                                    <div style="font-size: 13px; color: var(--success); font-weight:700;">+32% this
-                                        month</div>
-                                </div>
-                                <div
-                                    style="width: 45px; height: 45px; background: var(--brand-dark); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size:20px;">
-                                    <i class="fa fa-chart-line"></i>
-                                </div>
-                            </div>
+                        <div style="text-align:left;">
+                            <div style="font-weight:800; font-size:14px;">Appointment Confirmed</div>
+                            <div style="font-size:11px; color:#6b7280;">New booking from Sarah J.</div>
                         </div>
                     </div>
                 </div>
+
+                <div class="floating-card card-2">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div
+                            style="width:40px; height:40px; background:#fff4e6; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#f59e0b;">
+                            <i class="fa fa-credit-card"></i>
+                        </div>
+                        <div style="text-align:left;">
+                            <div style="font-weight:800; font-size:14px;">Payment Received</div>
+                            <div style="font-size:11px; color:#6b7280;">₹1,200.00 added to balance</div>
+                        </div>
+                    </div>
+                </div>
+
+                <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80"
+                    alt="TimeBuddy Dashboard" class="hero-main-img">
+            </div>
             </div>
         </div>
     </section>
@@ -930,76 +850,7 @@
         </div>
     </section>
 
-    <!-- Pricing -->
-    <section class="pricing-section">
-        <div class="container">
-            <div class="text-center">
-                <h2 style="font-size: 48px; margin-bottom: 20px;">Simple Pricing for Growth</h2>
-                <p style="font-size: 20px; color: rgba(255,255,255,0.7); max-width: 600px; margin: 0 auto;">No hidden
-                    fees. No commissions on your services. Just the tools you need to succeed.</p>
-            </div>
 
-            <div class="pricing-grid">
-                <!-- Plan 1 -->
-                <div class="pricing-card">
-                    <h3 style="color:white; font-size:28px;">Starter</h3>
-                    <p style="color:rgba(255,255,255,0.6);">Perfect for solo freelancers</p>
-                    <div class="price">$0<span>/month</span></div>
-                    <ul class="price-list">
-                        <li><i class="fa fa-check" style="color:var(--brand-primary);"></i> Up to 3 active services</li>
-                        <li><i class="fa fa-check" style="color:var(--brand-primary);"></i> Basic scheduling calendar
-                        </li>
-                        <li><i class="fa fa-check" style="color:var(--brand-primary);"></i> Standard profile listing
-                        </li>
-                        <li><i class="fa fa-check" style="color:var(--brand-primary);"></i> Email notifications</li>
-                    </ul>
-                    <a href="<?= BASE_URL ?>/auth/registerProvider" class="btn-outline-premium"
-                        style="width:100%; border-color:rgba(255,255,255,0.2); color:white !important;">Start Free</a>
-                </div>
-
-                <!-- Plan 2 -->
-                <div class="pricing-card featured">
-                    <div
-                        style="position: absolute; top:-15px; left:50%; transform:translateX(-50%); background:var(--brand-accent); color:var(--brand-dark); font-weight:800; text-transform:uppercase; font-size:12px; padding:6px 16px; border-radius:20px; letter-spacing:1px;">
-                        Most Popular</div>
-                    <h3 style="font-size:28px;">Professional</h3>
-                    <p style="color:var(--text-muted);">For established businesses</p>
-                    <div class="price">$29<span>/month</span></div>
-                    <ul class="price-list">
-                        <li><i class="fa fa-check" style="color:var(--brand-primary);"></i> Unlimited services &
-                            bookings</li>
-                        <li><i class="fa fa-check" style="color:var(--brand-primary);"></i> Advanced revenue analytics
-                        </li>
-                        <li><i class="fa fa-check" style="color:var(--brand-primary);"></i> Review management system
-                        </li>
-                        <li><i class="fa fa-check" style="color:var(--brand-primary);"></i> Priority placement in search
-                        </li>
-                        <li><i class="fa fa-check" style="color:var(--brand-primary);"></i> Custom working hours</li>
-                    </ul>
-                    <a href="<?= BASE_URL ?>/auth/registerProvider" class="btn-premium" style="width:100%;">Get
-                        Professional</a>
-                </div>
-
-                <!-- Plan 3 -->
-                <div class="pricing-card">
-                    <h3 style="color:white; font-size:28px;">Business</h3>
-                    <p style="color:rgba(255,255,255,0.6);">For studios & clinics</p>
-                    <div class="price">$89<span>/month</span></div>
-                    <ul class="price-list">
-                        <li><i class="fa fa-check" style="color:var(--brand-primary);"></i> Everything in Professional
-                        </li>
-                        <li><i class="fa fa-check" style="color:var(--brand-primary);"></i> Multiple staff accounts</li>
-                        <li><i class="fa fa-check" style="color:var(--brand-primary);"></i> SMS text reminders</li>
-                        <li><i class="fa fa-check" style="color:var(--brand-primary);"></i> Dedicated account manager
-                        </li>
-                    </ul>
-                    <a href="<?= BASE_URL ?>/auth/registerProvider" class="btn-outline-premium"
-                        style="width:100%; border-color:rgba(255,255,255,0.2); color:white !important;">Contact
-                        Sales</a>
-                </div>
-            </div>
-        </div>
-    </section>
 
     <!-- FAQ -->
     <section class="section-padding">
@@ -1059,11 +910,17 @@
 
     <?php include 'app/views/partials/footer.php'; ?>
 
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
-
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
         $(document).ready(function () {
+            AOS.init({
+                duration: 1000,
+                once: true,
+                offset: 100
+            });
+
             // FAQ Toggle
             $('.faq-question').click(function () {
                 const answer = $(this).next('.faq-answer');

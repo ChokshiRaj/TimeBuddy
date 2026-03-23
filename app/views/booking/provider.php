@@ -127,8 +127,14 @@
             font-size: 14px;
             color: var(--text-secondary);
             display: flex;
-            align-items: center;
-            gap: 6px;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.5;
+        }
+
+        .p-loc i {
+            margin-top: 3px;
+            color: var(--primary-color);
         }
 
         .header-btns {
@@ -653,10 +659,10 @@
         <!-- Breadcrumbs -->
         <div class="breadcrumb-wrap">
             <a href="<?= BASE_URL ?>">TimeBuddy</a>
-            <i class="fa fa-chevron-right"></i>
+            <i class="fa-solid fa-chevron-right"></i>
             <a
                 href="<?= BASE_URL ?>/booking/browse"><?= htmlspecialchars($profile['category_name'] ?? 'Professional') ?></a>
-            <i class="fa fa-chevron-right"></i>
+            <i class="fa-solid fa-chevron-right"></i>
             <span><?= htmlspecialchars($profile['full_name']) ?></span>
         </div>
 
@@ -677,7 +683,7 @@
                                 <?= htmlspecialchars($profile['business_name'] ?: ($profile['category_name'] . ' Specialist')) ?>
                             </div>
                             <div class="p-loc">
-                                <i class="fa fa-map-marker"></i>
+                                <i class="fa-solid fa-location-dot"></i>
                                 <?= htmlspecialchars($profile['address'] ?: 'Premium Location & Online') ?>
                             </div>
                         </div>
@@ -688,12 +694,12 @@
                                 ?>
                                 <a href="https://wa.me/<?= $whatsapp_number ?>?text=Hello%20<?= urlencode($profile['full_name']) ?>,%20I'm%20interested%20in%20your%20services%20on%20TimeBuddy."
                                     target="_blank" class="btn-whatsapp">
-                                    <i class="fa fa-whatsapp" style="font-size: 18px;"></i> WhatsApp
+                                    <i class="fa-brands fa-whatsapp" style="font-size: 18px;"></i> WhatsApp
                                 </a>
                             <?php else: ?>
                                 <a href="mailto:<?= $profile['email'] ?>" class="btn-whatsapp"
                                     style="background: var(--primary-color);">
-                                    <i class="fa fa-envelope"></i> Message
+                                    <i class="fa-solid fa-envelope"></i> Message
                                 </a>
                             <?php endif; ?>
                             <a href="#" data-toggle="modal" data-target="#quickBookModal" class="btn-book">Book Now</a>
@@ -708,7 +714,7 @@
                     <span class="stat-lab">Experience</span>
                 </div>
                 <div class="stat-box">
-                    <span class="stat-val"><?= number_format($stats['avg_rating'] ?? 0, 1) ?> <i class="fa fa-star"
+                    <span class="stat-val"><?= number_format($stats['avg_rating'] ?? 0, 1) ?> <i class="fa-solid fa-star"
                             style="color:#f59e0b; font-size: 13px;"></i></span>
                     <span class="stat-lab">Rating</span>
                 </div>
@@ -727,7 +733,7 @@
             <div class="col-md-8">
                 <!-- About Block -->
                 <div class="card-panel">
-                    <div class="panel-title"><i class="fa fa-user-circle"></i> About Me</div>
+                    <div class="panel-title"><i class="fa-solid fa-circle-user"></i> About Me</div>
                     <div class="about-text">
                         <?= nl2br(htmlspecialchars($profile['service_description'] ?: 'Dedicated to providing top-quality professional services with a focus on client satisfaction and excellence.')) ?>
                     </div>
@@ -741,7 +747,7 @@
 
                 <!-- Services Offered -->
                 <div id="services">
-                    <div class="panel-title" style="margin: 30px 0 15px 5px;"><i class="fa fa-shopping-bag"></i>
+                    <div class="panel-title" style="margin: 30px 0 15px 5px;"><i class="fa-solid fa-bag-shopping"></i>
                         Services
                         Offered</div>
                     <?php if (empty($services)): ?>
@@ -753,7 +759,7 @@
                             <?php foreach ($services as $service): ?>
                                 <div class="s-card">
                                     <div class="s-icon-top"><i
-                                            class="fa <?= ($profile['category_id'] == 1 ? 'fa-medkit' : 'fa-magic') ?>"></i>
+                                            class="fa-solid <?= ($profile['category_id'] == 1 ? 'fa-medkit' : 'fa-wand-sparkles') ?>"></i>
                                     </div>
                                     <div class="s-price-top">
                                         <?= getSetting('currency') ?>         <?= number_format($service['price'], 2) ?>
@@ -771,7 +777,7 @@
 
                 <!-- Comprehensive Reviews Section -->
                 <div id="reviews" style="margin-top: 50px;">
-                    <div class="panel-title" style="margin-left: 5px;"><i class="fa fa-comments"></i> Client Reviews
+                    <div class="panel-title" style="margin-left: 5px;"><i class="fa-solid fa-comments"></i> Client Reviews
                     </div>
 
                     <div class="card-panel">
@@ -783,7 +789,7 @@
                                 <div class="score-stars">
                                     <?php for ($i = 1; $i <= 5; $i++): ?>
                                         <i
-                                            class="fa <?= ($i <= floor($stats['average_rating'] ?? 0)) ? 'fa-star' : 'fa-star-o' ?>"></i>
+                                            class="<?= ($i <= floor($stats['average_rating'] ?? 0)) ? 'fa-solid fa-star' : 'fa-regular fa-star' ?>"></i>
                                     <?php endfor; ?>
                                 </div>
                                 <span class="score-count">
@@ -821,7 +827,7 @@
                         <div class="review-list">
                             <?php if (empty($reviews)): ?>
                                 <div style="text-align: center; padding: 40px 0;">
-                                    <i class="fa fa-commenting-o"
+                                    <i class="fa-regular fa-comment-dots"
                                         style="font-size: 40px; color: #e2e8f0; margin-bottom: 15px;"></i>
                                     <p style="color: #94a3b8; font-weight: 600;">No reviews yet. Be the first to book!</p>
                                 </div>
@@ -845,7 +851,7 @@
                                             </div>
                                             <div class="rev-stars" style="color: #f59e0b;">
                                                 <?php for ($i = 1; $i <= 5; $i++): ?>
-                                                    <i class="fa <?= ($i <= $rev['rating']) ? 'fa-star' : 'fa-star-o' ?>"></i>
+                                                    <i class="<?= ($i <= $rev['rating']) ? 'fa-solid fa-star' : 'fa-regular fa-star' ?>"></i>
                                                 <?php endfor; ?>
                                             </div>
                                         </div>
@@ -856,7 +862,7 @@
                                         <?php if (isset($rev['service_name'])): ?>
                                             <div
                                                 style="margin-top: 12px; padding: 4px 10px; background: #f8fafc; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #64748b; font-weight: 700;">
-                                                <i class="fa fa-check-circle" style="color: #22c55e;"></i> Verified:
+                                                <i class="fa-solid fa-circle-check" style="color: #22c55e;"></i> Verified:
                                                 <?= htmlspecialchars($rev['service_name']) ?>
                                             </div>
                                         <?php endif; ?>
@@ -872,7 +878,7 @@
             <!-- Sidebar -->
             <div class="col-md-4">
                 <div class="card-panel">
-                    <div class="panel-title"><i class="fa fa-clock-o"></i> Availability</div>
+                    <div class="panel-title"><i class="fa-regular fa-clock"></i> Availability</div>
                     <?php
                     $days_of_week = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
                     foreach ($days_of_week as $day):
@@ -929,7 +935,7 @@
                                 <a href="https://www.google.com/maps/dir/?api=1&destination=<?= $profile['latitude'] ?>,<?= $profile['longitude'] ?>"
                                     target="_blank" class="btn btn-block btn-default"
                                     style="border-radius: 10px; font-weight: 700; color: var(--primary-color); border-color: var(--primary-color); padding: 10px;">
-                                    <i class="fa fa-level-up"></i> Get Directions
+                                    <i class="fa-solid fa-location-arrow"></i> Get Directions
                                 </a>
                             </div>
                         <?php endif; ?>
@@ -962,7 +968,7 @@
                                 <div style="text-align: right;">
                                     <span
                                         class="m-s-price"><?= getSetting('currency') ?><?= number_format($s['price'], 2) ?></span>
-                                    <i class="fa fa-chevron-right" style="margin-left: 10px; color: #cbd5e1;"></i>
+                                    <i class="fa-solid fa-chevron-right" style="margin-left: 10px; color: #cbd5e1;"></i>
                                 </div>
                             </a>
                         <?php endforeach; ?>

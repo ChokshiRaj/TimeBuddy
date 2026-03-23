@@ -8,9 +8,10 @@
 
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
     <link
-        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
     <style>
         /* ─────────────────────────────────────────
@@ -21,22 +22,22 @@
             --teal-dark: #2a5c5a;
             --teal-light: #e8f4f3;
             --teal-glow: rgba(59, 125, 122, 0.12);
-            --ink: #0d1117;
-            --ink-mid: #374151;
-            --ink-muted: #6b7280;
-            --ink-faint: #f3f4f6;
+            --ink: #0f172a;
+            --ink-mid: #334155;
+            --ink-muted: #64748b;
+            --ink-faint: #f8fafc;
             --white: #ffffff;
-            --border: #e5e7eb;
+            --border: #e2e8f0;
             --gold: #f59e0b;
-            --radius-sm: 10px;
-            --radius-md: 16px;
-            --radius-lg: 24px;
-            --radius-xl: 32px;
-            --shadow-card: 0 2px 16px rgba(0, 0, 0, 0.07);
-            --shadow-lift: 0 16px 48px rgba(0, 0, 0, 0.12);
+            --radius-sm: 12px;
+            --radius-md: 20px;
+            --radius-lg: 32px;
+            --radius-xl: 48px;
+            --shadow-card: 0 10px 40px rgba(0, 0, 0, 0.04);
+            --shadow-lift: 0 20px 60px rgba(15, 23, 42, 0.12);
             --font-display: 'DM Serif Display', Georgia, serif;
-            --font-body: 'DM Sans', system-ui, sans-serif;
-            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-body: 'Outfit', system-ui, sans-serif;
+            --transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         /* ─────────────────────────────────────────
@@ -67,46 +68,45 @@
         ───────────────────────────────────────── */
         .hero {
             position: relative;
-            padding: 110px 0 90px;
+            padding: 160px 0 120px;
             overflow: hidden;
-            background: #fafbfc;
+            background: #ffffff;
         }
 
         /* Decorative background blobs */
         .hero::before {
             content: '';
             position: absolute;
-            top: -120px;
-            right: -100px;
-            width: 540px;
-            height: 540px;
-            background: radial-gradient(circle, rgba(59, 125, 122, 0.13) 0%, transparent 70%);
+            top: -150px;
+            right: -150px;
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(59, 125, 122, 0.08) 0%, transparent 70%);
             border-radius: 50%;
             pointer-events: none;
+            z-index: 0;
         }
 
         .hero::after {
             content: '';
             position: absolute;
-            bottom: -80px;
-            left: -80px;
-            width: 380px;
-            height: 380px;
-            background: radial-gradient(circle, rgba(245, 158, 11, 0.08) 0%, transparent 70%);
+            bottom: -150px;
+            left: -150px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.05) 0%, transparent 70%);
             border-radius: 50%;
             pointer-events: none;
+            z-index: 0;
         }
 
         /* Animated dot grid */
         .hero-dots {
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            inset: 0;
             background-image: radial-gradient(var(--border) 1px, transparent 1px);
-            background-size: 28px 28px;
-            opacity: 0.55;
+            background-size: 32px 32px;
+            opacity: 0.4;
             pointer-events: none;
         }
 
@@ -116,70 +116,67 @@
             text-align: center;
         }
 
-        .hero__badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: var(--teal-light);
-            color: var(--teal);
-            font-family: var(--font-body);
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            padding: 7px 16px;
-            border-radius: 50px;
-            margin-bottom: 28px;
-            border: 1px solid rgba(59, 125, 122, 0.2);
-            animation: fadeUp 0.6s ease both;
-        }
-
-        .hero__badge-dot {
-            width: 6px;
-            height: 6px;
-            background: var(--teal);
-            border-radius: 50%;
-            animation: pulse 1.8s ease infinite;
-        }
-
-        @keyframes pulse {
-
-            0%,
-            100% {
-                opacity: 1;
-                transform: scale(1);
-            }
-
-            50% {
-                opacity: 0.5;
-                transform: scale(1.5);
-            }
-        }
-
         .hero h1 {
             font-family: var(--font-display);
-            font-size: clamp(38px, 6vw, 70px);
+            font-size: clamp(45px, 8vw, 88px);
             font-weight: 400;
             color: var(--ink);
-            line-height: 1.1;
-            letter-spacing: -0.02em;
-            margin: 0 0 22px;
-            animation: fadeUp 0.6s 0.1s ease both;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+            margin: 0 0 28px;
         }
 
         .hero h1 em {
             font-style: italic;
             color: var(--teal);
+            position: relative;
+            display: inline-block;
+        }
+
+        .hero h1 em::after {
+            content: '';
+            position: absolute;
+            bottom: 15%;
+            left: 0;
+            width: 100%;
+            height: 12px;
+            background: var(--teal-light);
+            z-index: -1;
+            border-radius: 4px;
+        }
+
+        .hero-floating-tag {
+            position: absolute;
+            padding: 12px 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            z-index: 3;
+            animation: float 6s ease-in-out infinite;
+            border: 1px solid var(--border);
+        }
+
+        .floating-1 { top: 20%; left: 5%; animation-delay: 0s; }
+        .floating-2 { top: 60%; right: 5%; animation-delay: 2s; }
+        .floating-3 { bottom: 10%; left: 15%; animation-delay: 1s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            50% { transform: translateY(-20px) rotate(2deg); }
         }
 
         .hero__sub {
-            font-size: clamp(16px, 2vw, 19px);
+            font-size: clamp(18px, 2.5vw, 22px);
             color: var(--ink-muted);
             font-weight: 400;
-            max-width: 540px;
-            margin: 0 auto 44px;
-            line-height: 1.65;
-            animation: fadeUp 0.6s 0.2s ease both;
+            max-width: 650px;
+            margin: 0 auto 56px;
+            line-height: 1.6;
         }
 
         /* ─── Search ─── */
@@ -193,18 +190,20 @@
         .search-box {
             display: flex;
             align-items: center;
-            background: var(--white);
-            border: 1.5px solid var(--border);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 2px solid var(--border);
             border-radius: var(--radius-xl);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.07);
-            padding: 8px 8px 8px 22px;
-            transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+            padding: 10px 10px 10px 28px;
+            transition: all var(--transition);
         }
 
         .search-box:focus-within {
             border-color: var(--teal);
-            box-shadow: 0 0 0 4px rgba(59, 125, 122, 0.12), 0 12px 36px rgba(0, 0, 0, 0.1);
-            transform: translateY(-2px);
+            box-shadow: 0 0 0 6px rgba(59, 125, 122, 0.1), 0 25px 60px rgba(0, 0, 0, 0.12);
+            transform: translateY(-4px);
+            background: white;
         }
 
         .search-box i {
@@ -235,14 +234,21 @@
             background: var(--teal);
             color: var(--white);
             border: none;
-            border-radius: 22px;
-            padding: 13px 28px;
+            border-radius: 40px;
+            padding: 16px 36px;
             font-family: var(--font-body);
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 700;
             cursor: pointer;
-            transition: background var(--transition), transform var(--transition);
+            transition: all var(--transition);
             white-space: nowrap;
+            box-shadow: 0 10px 20px rgba(59, 125, 122, 0.2);
+        }
+
+        .search-btn:hover {
+            background: var(--teal-dark);
+            transform: scale(1.05);
+            box-shadow: 0 15px 30px rgba(59, 125, 122, 0.3);
         }
 
         .search-btn:hover {
@@ -1015,41 +1021,24 @@
          HERO
     ═══════════════════════════════════════ -->
     <section class="hero">
-        <div class="hero-dots"></div>
+        <div class="hero-dots"></div>   
+
         <div class="container">
-            <div class="hero__inner">
+            <div class="hero__inner" data-aos="fade-up">
 
-                <h1>Book Your Next<br><em>Appointment.</em></h1>
+                <h1>Find Experts for Your<br>Next <em>Appointment.</em></h1>
 
-                <p class="hero__sub">Find and book trusted local professionals for all your service needs — all in one
-                    place.</p>
+                <p class="hero__sub">Discover and book trusted local professionals for everything from wellness to legal service — all in one simple place.</p>
 
                 <div class="search-wrap">
                     <div class="search-box">
                         <i class="fa fa-search"></i>
-                        <input type="text" id="categorySearch" placeholder="Try 'Haircut', 'Legal' or 'Spa'…"
+                        <input type="text" id="categorySearch" placeholder="What are you looking for today?…"
                             autocomplete="off">
-                        <button class="search-btn">Search</button>
+                        <button class="search-btn">Find Experts</button>
                     </div>
                     <div id="searchSuggestions" class="search-dropdown"></div>
-                </div>
-
-                <div class="hero-stats">
-                    <div class="hero-stat">
-                        <div class="hero-stat__num">500+</div>
-                        <div class="hero-stat__lbl">Professionals</div>
-                    </div>
-                    <div class="hero-stat__divider"></div>
-                    <div class="hero-stat">
-                        <div class="hero-stat__num">12K+</div>
-                        <div class="hero-stat__lbl">Bookings Made</div>
-                    </div>
-                    <div class="hero-stat__divider"></div>
-                    <div class="hero-stat">
-                        <div class="hero-stat__num">4.9★</div>
-                        <div class="hero-stat__lbl">Average Rating</div>
-                    </div>
-                </div>
+                </div>  
             </div>
         </div>
     </section>
@@ -1218,8 +1207,14 @@
          SCRIPTS
     ═══════════════════════════════════════ -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
         $(function () {
+            AOS.init({
+                duration: 800,
+                offset: 100,
+                once: true
+            });
 
             /* ── Search Autocomplete ── */
             const $input = $('#categorySearch');
