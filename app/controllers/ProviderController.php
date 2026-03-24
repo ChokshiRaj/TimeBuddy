@@ -1586,6 +1586,19 @@ class ProviderController extends Controller
         $steps_done = ($identity ? 1 : 0) + ($operations ? 1 : 0) + ($availability ? 1 : 0);
         $percent = round(($steps_done / 3) * 100);
 
+        $is_onboarded = (bool) ($profile['is_onboarded'] ?? false);
+
+        // --- LEGACY AUTO-FIX: For users who were already using TimeBuddy ---
+        if (!$is_onboarded && ($profile['status'] ?? '') === 'active') {
+            $stmtServices = $this->db->prepare("SELECT COUNT(*) FROM services WHERE provider_id = ?");
+            $stmtServices->execute([$providerId]);
+            if ($stmtServices->fetchColumn() > 0) {
+                // Permanently bridge the status so they don't see onboarding again
+                $this->db->prepare("UPDATE provider_profiles SET is_onboarded = 1 WHERE user_id = ?")->execute([$providerId]);
+                $is_onboarded = true;
+            }
+        }
+
         return [
             'identity' => $identity,
             'operations' => $operations,
@@ -1593,7 +1606,7 @@ class ProviderController extends Controller
             'steps_done' => $steps_done,
             'percent_complete' => $percent,
             'is_launch_ready' => ($identity && $operations && $availability),
-            'is_onboarded' => (bool) ($profile['is_onboarded'] ?? false)
+            'is_onboarded' => $is_onboarded
         ];
     }
 }

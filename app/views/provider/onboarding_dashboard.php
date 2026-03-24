@@ -287,13 +287,35 @@
                 <div class="progress-value"><?= $onboarding['percent_complete'] ?>%</div>
             </div>
             <div class="progress-text">
-                <h3>Preparation Progress</h3>
-                <p>You have completed <strong><?= $onboarding['steps_done'] ?> out of 3</strong> steps required to go live.</p>
-                <div class="progress" style="height: 8px; border-radius: 10px; margin-top: 15px; background: #f1f5f9;">
-                    <div class="progress-bar" style="width: <?= $onboarding['percent_complete'] ?>%; background: var(--primary); border-radius: 10px;"></div>
+                <?php if ($onboarding['is_launch_ready']): ?>
+                    <h3 style="color: var(--success);"><i class="fa fa-circle-check"></i> All Systems Go!</h3>
+                    <p style="color: var(--success); font-weight: 500;">Your hub is fully configured. Launch your profile to start accepting bookings.</p>
+                <?php else: ?>
+                    <h3>Preparation Progress</h3>
+                    <p>You have completed <strong><?= $onboarding['steps_done'] ?> out of 3</strong> steps required to go live.</p>
+                <?php endif; ?>
+                <div class="progress" style="height: 10px; border-radius: 10px; margin-top: 15px; background: #f1f5f9; position: relative; overflow: visible;">
+                    <div class="progress-bar" style="width: <?= $onboarding['percent_complete'] ?>%; background: <?= $onboarding['is_launch_ready'] ? 'var(--success)' : 'var(--primary)' ?>; border-radius: 10px; transition: all 1s cubic-bezier(0.34, 1.56, 0.64, 1);"></div>
                 </div>
             </div>
+            <?php if ($onboarding['is_launch_ready']): ?>
+                <div style="flex-shrink: 0;">
+                    <form action="<?= BASE_URL ?>/provider/launchBusiness" method="POST">
+                        <button type="submit" class="btn-launch" style="padding: 15px 30px; font-size: 15px; margin: 0; transform: scale(1.05); animation: pulse_launch 2s infinite;">
+                            <i class="fa fa-rocket"></i> Launch Now
+                        </button>
+                    </form>
+                </div>
+            <?php endif; ?>
         </div>
+
+        <style>
+            @keyframes pulse_launch {
+                0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+                70% { box-shadow: 0 0 0 15px rgba(16, 185, 129, 0); }
+                100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+            }
+        </style>
 
         <div class="launch-hub">
             <!-- STEP 1: IDENTITY -->
