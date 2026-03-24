@@ -127,7 +127,7 @@ class Appointment extends Model
 
     public function getByIdForProvider($id, $providerId)
     {
-        $sql = "SELECT a.*, u.full_name as customer_name, u.email as customer_email, 
+        $sql = "SELECT a.*, u.full_name as customer_name, u.email as customer_email, u.avatar as customer_avatar, 
                        cp.mobile_number as customer_phone, cp.address as customer_address, cp.city as customer_city,
                        s.service_name, s.duration, s.price as price, p.business_name, p.address as business_address,
                        sm.name as mode_name

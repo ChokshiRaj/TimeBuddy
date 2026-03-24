@@ -480,34 +480,55 @@
                         </div>
                     </div>
 
-                    <div id="action-buttons" class="action-flex">
-                        <?php if ($appointment['status'] === 'pending'): ?>
-                            <button class="btn-manage btn-confirm" onclick="updateStatus('confirmed')">
-                                <i class="fa fa-check-circle"></i> Confirm Appointment
-                            </button>
-                        <?php endif; ?>
+                    <div id="action-buttons" class="action-flex" style="flex-direction: column; align-items: flex-start;">
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap; width: 100%;">
+                            <?php if ($appointment['status'] === 'pending'): ?>
+                                <button class="btn-manage btn-confirm" onclick="updateStatus('confirmed')">
+                                    <i class="fa fa-check-circle"></i> Confirm Appointment
+                                </button>
+                            <?php endif; ?>
 
-                        <?php if (in_array($appointment['status'], ['pending', 'confirmed'])): ?>
-                            <button class="btn-manage btn-complete" onclick="updateStatus('completed')">
-                                <i class="fa fa-flag-checkered"></i> Mark as Completed
-                            </button>
-                            <button class="btn-manage btn-cancel-trigger"
-                                onclick="$('#action-buttons').hide(); $('#cancel-reason-container').show();">
-                                <i class="fa fa-times-circle"></i> Cancel Appointment
-                            </button>
-                        <?php endif; ?>
+                            <?php if (in_array($appointment['status'], ['pending', 'confirmed'])): ?>
+                                <?php 
+                                    $appStart = strtotime($appointment['appointment_date'] . ' ' . $appointment['start_time']);
+                                    $isTimeReady = (time() >= $appStart);
+                                ?>
+                                <button class="btn-manage btn-complete" 
+                                        onclick="updateStatus('completed')"
+                                        <?= !$isTimeReady ? 'disabled style="opacity: 0.6; cursor: not-allowed;"' : '' ?>
+                                        title="<?= !$isTimeReady ? 'Available at ' . date('h:i A', $appStart) : 'Mark as Completed' ?>">
+                                    <i class="fa fa-flag-checkered"></i> Mark as Completed
+                                </button>
+                            <?php endif; ?>
 
-                        <?php if ($appointment['status'] === 'cancelled'): ?>
-                            <div style="display: flex; align-items: center; gap: 10px; color: var(--text-muted);">
-                                <i class="fa fa-info-circle"></i> This appointment is no longer active.
+                            <?php if (in_array($appointment['status'], ['pending', 'confirmed'])): ?>
+                                <button class="btn-manage btn-cancel-trigger"
+                                    onclick="$('#action-buttons').hide(); $('#cancel-reason-container').show();">
+                                    <i class="fa fa-times-circle"></i> Cancel Appointment
+                                </button>
+                            <?php endif; ?>
+
+                            <?php if ($appointment['status'] === 'cancelled'): ?>
+                                <div style="display: flex; align-items: center; gap: 10px; color: var(--text-muted);">
+                                    <i class="fa fa-info-circle"></i> This appointment is no longer active.
+                                </div>
+                            <?php endif; ?>
+
+                            <a href="<?= BASE_URL ?>/provider/clientProfile/<?= $appointment['customer_id'] ?>"
+                                class="btn-manage"
+                                style="background: #fff; color: var(--text-main); border: 1px solid var(--card-border); margin-left: auto;">
+                                <i class="fa fa-vcard-o"></i> Go to Client CRM
+                            </a>
+                        </div>
+
+                        <?php if (in_array($appointment['status'], ['pending', 'confirmed']) && !$isTimeReady): ?>
+                            <div style="margin-top: 15px; padding: 10px 15px; background: #fef9c3; border-radius: 10px; border: 1px solid #fde047; display: flex; align-items: center; gap: 10px;">
+                                <i class="fa fa-lock" style="color: #854d0e;"></i>
+                                <span style="font-size: 13px; color: #854d0e; font-weight: 600;">
+                                    Completion will unlock at <strong><?= date('h:i A', $appStart) ?></strong> today.
+                                </span>
                             </div>
                         <?php endif; ?>
-
-                        <a href="<?= BASE_URL ?>/provider/clientProfile/<?= $appointment['customer_id'] ?>"
-                            class="btn-manage"
-                            style="background: #fff; color: var(--text-main); border: 1px solid var(--card-border); margin-left: auto;">
-                            <i class="fa fa-vcard-o"></i> Go to Client CRM
-                        </a>
                     </div>
                 </div>
             </div>
@@ -521,8 +542,12 @@
                         <h3>Customer Profile</h3>
                     </div>
 
-                    <div class="avatar-box">
-                        <?= strtoupper(substr($appointment['customer_name'], 0, 1)) ?>
+                    <div class="avatar-box" style="padding: 0; overflow: hidden;">
+                        <?php if (!empty($appointment['customer_avatar'])): ?>
+                            <img src="<?= BASE_URL . '/' . $appointment['customer_avatar'] ?>" style="width: 100%; height: 100%; object-fit: cover;">
+                        <?php else: ?>
+                            <?= strtoupper(substr($appointment['customer_name'] ?? 'U', 0, 1)) ?>
+                        <?php endif; ?>
                     </div>
 
                     <h4 style="font-weight: 800; color: var(--text-main); margin-bottom: 5px;">
@@ -627,6 +652,14 @@
         }
 
         function updateStatus(newStatus, reason = null) {
+            if (newStatus === 'completed') {
+                var appStart = new Date('<?= $appointment['appointment_date'] . ' ' . $appointment['start_time'] ?>');
+                if (new Date() < appStart) {
+                    alert('This appointment hasn\'t started yet. You can only mark it as completed once it begins.');
+                    return;
+                }
+            }
+
             var msg = 'Mark this appointment as ' + newStatus + '?';
             if (newStatus === 'cancelled') msg = 'Cancel this appointment?';
 

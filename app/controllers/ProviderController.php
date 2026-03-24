@@ -761,6 +761,25 @@ class ProviderController extends Controller
             $reason = $_POST['reason'] ?? null;
             $providerId = $_SESSION['user_id'];
 
+            // Time gate for completed status: prevent marking as completed BEFORE start time
+            if ($newStatus === 'completed') {
+                $stmt_check = $this->db->prepare("SELECT appointment_date, start_time FROM appointments WHERE id = ? AND provider_id = ?");
+                $stmt_check->execute([$appointmentId, $providerId]);
+                $app_data = $stmt_check->fetch(PDO::FETCH_ASSOC);
+
+                if ($app_data) {
+                    $appStart = strtotime($app_data['appointment_date'] . ' ' . $app_data['start_time']);
+                    if (time() < $appStart) {
+                        header('Content-Type: application/json');
+                        echo json_encode([
+                            'success' => false,
+                            'error' => "This appointment hasn't started yet. You can only mark it as completed once it begins (" . date('h:i A', $appStart) . ")"
+                        ]);
+                        exit();
+                    }
+                }
+            }
+
             if ($newStatus === 'cancelled' && $reason) {
                 $stmt = $this->db->prepare("UPDATE appointments SET status = ?, cancellation_reason = ?, cancelled_by = 'provider' WHERE id = ? AND provider_id = ?");
                 $result = $stmt->execute([$newStatus, $reason, $appointmentId, $providerId]);
