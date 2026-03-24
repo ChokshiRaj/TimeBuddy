@@ -637,7 +637,8 @@
                     data: {
                         appointment_id: <?= $appointment['id'] ?>,
                         status: newStatus,
-                        reason: reason
+                        reason: reason,
+                        csrf_token: '<?= $_SESSION['csrf_token'] ?>'
                     },
                     dataType: 'json',
                     success: function (response) {
