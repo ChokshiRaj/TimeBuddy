@@ -93,11 +93,12 @@ class Appointment extends Model
     public function getAllForProvider($providerId, $categoryId = null, $serviceId = null, $status = null)
     {
         $sql = "SELECT a.id, a.appointment_date as date, a.start_time as time, a.end_time, a.status, a.cancellation_reason, a.cancelled_by,
-                       u.full_name as customer_name, u.email as customer_email, p.phone_number as customer_phone,
-                       s.service_name, s.duration, s.price as price
+                       a.total_amount as price,
+                       u.full_name as customer_name, u.email as customer_email, cp.mobile_number as customer_phone,
+                       s.service_name, s.duration
                 FROM appointments a
                 JOIN users u ON a.customer_id = u.id
-                LEFT JOIN provider_profiles p ON u.id = p.user_id 
+                LEFT JOIN customer_profiles cp ON u.id = cp.user_id 
                 JOIN services s ON a.service_id = s.id
                 WHERE a.provider_id = :pid";
 
@@ -179,7 +180,6 @@ class Appointment extends Model
         return $stmt->execute([$date, $startTime, $endTime, $id, $customerId]);
     }
 
-    // New Analytic Methods for Dashboard
     public function getDailyStats($providerId, $days = 7)
     {
         $sql = "SELECT appointment_date, COUNT(*) as count 
@@ -194,28 +194,11 @@ class Appointment extends Model
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getStatusDistribution($providerId)
-    {
-        $sql = "SELECT status, COUNT(*) as count 
-                FROM appointments 
-                WHERE provider_id = :pid 
-                GROUP BY status";
-
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute(['pid' => $providerId]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-
     public function getTotalRefunded($providerId)
     {
-        // Match by status='refunded' OR by having a valid refund_id (defensive fallback)
-        $sql = "SELECT COALESCE(SUM(p.refund_amount), 0)
-                FROM payments p
-                WHERE p.provider_id = ?
-                  AND p.refund_amount > 0
-                  AND (p.status = 'refunded' OR (p.refund_id IS NOT NULL AND p.refund_id != ''))";
+        $sql = "SELECT COALESCE(SUM(refund_amount), 0) FROM payments WHERE provider_id = :pid AND (status = 'refunded' OR refund_id IS NOT NULL)";
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([$providerId]);
+        $stmt->execute(['pid' => $providerId]);
         return (float) $stmt->fetchColumn();
     }
 
@@ -250,15 +233,58 @@ class Appointment extends Model
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getByProviderAndDate($providerId, $date)
+    public function getTopClients($providerId, $limit = 5)
     {
-        $sql = "SELECT a.*, u.full_name as customer_name 
-                FROM appointments a 
+        $sql = "SELECT u.full_name, COUNT(a.id) as visit_count, SUM(a.total_amount) as total_spent
+                FROM appointments a
                 JOIN users u ON a.customer_id = u.id
-                WHERE a.provider_id = :pid AND a.appointment_date = :date";
+                WHERE a.provider_id = :pid AND a.status = 'completed'
+                GROUP BY u.id
+                ORDER BY total_spent DESC
+                LIMIT :limit";
         $stmt = $this->db->prepare($sql);
-        $stmt->execute(['pid' => $providerId, 'date' => $date]);
+        $stmt->bindValue(':pid', $providerId, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', (int) $limit, PDO::PARAM_INT);
+        $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getPeakHours($providerId)
+    {
+        $sql = "SELECT HOUR(start_time) as hour, COUNT(*) as count 
+                FROM appointments 
+                WHERE provider_id = :pid 
+                GROUP BY hour 
+                ORDER BY hour";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['pid' => $providerId]);
+        
+        $hours = array_fill(0, 24, 0);
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $hours[(int)$row['hour']] = (int)$row['count'];
+        }
+        return $hours;
+    }
+
+    public function getDayOfWeekStats($providerId)
+    {
+        $sql = "SELECT DAYNAME(appointment_date) as day, COUNT(*) as count 
+                FROM appointments 
+                WHERE provider_id = :pid 
+                GROUP BY day";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['pid' => $providerId]);
+        
+        $days = [
+            'Monday' => 0, 'Tuesday' => 0, 'Wednesday' => 0, 
+            'Thursday' => 0, 'Friday' => 0, 'Saturday' => 0, 'Sunday' => 0
+        ];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            if (isset($days[$row['day']])) {
+                $days[$row['day']] = (int)$row['count'];
+            }
+        }
+        return $days;
     }
 
     public function getDashboardAppointments($providerId, $filters = [])
@@ -378,5 +404,25 @@ class Appointment extends Model
         $stmt = $this->db->prepare($sql);
         $stmt->execute(['cid' => $customerId]);
         return (int) $stmt->fetchColumn();
+    }
+
+    public function getByProviderAndDate($providerId, $date)
+    {
+        $sql = "SELECT a.*, u.full_name as customer_name, s.service_name 
+                FROM appointments a
+                JOIN users u ON a.customer_id = u.id
+                JOIN services s ON a.service_id = s.id
+                WHERE a.provider_id = :pid AND a.appointment_date = :date";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['pid' => $providerId, 'date' => $date]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getStatusDistribution($providerId)
+    {
+        $sql = "SELECT status, COUNT(*) as count FROM appointments WHERE provider_id = :pid GROUP BY status";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['pid' => $providerId]);
+        return $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
     }
 }
