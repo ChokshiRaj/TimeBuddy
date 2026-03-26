@@ -181,6 +181,20 @@
 
         .has-error .form-control {
             border-color: #ef4444 !important;
+            background-color: #fffafb;
+        }
+
+        .form-control.is-valid {
+            border-color: #10b981 !important;
+            background-color: #f0fdf4;
+        }
+
+        .valid-feedback {
+            color: #10b981;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 6px;
+            display: none;
         }
 
         .alert {
@@ -201,6 +215,12 @@
             </div>
 
             <div class="auth-body">
+                <?php 
+                $errors = $_SESSION['reg_errors'] ?? [];
+                $old = $_SESSION['old_input'] ?? [];
+                unset($_SESSION['reg_errors'], $_SESSION['old_input']);
+                ?>
+
                 <?php if (isset($_SESSION['reg_error'])): ?>
                     <div class="alert alert-danger" style="border-radius: 12px;">
                         <i class="fa fa-exclamation-circle" style="margin-right: 8px;"></i>
@@ -213,23 +233,24 @@
                     <?= csrfTokenInput() ?>
                     <input type="hidden" name="role" value="customer">
 
-                    <div class="form-group">
+                    <div class="form-group <?= isset($errors['full_name']) ? 'has-error' : '' ?>">
                         <label>Full Name</label>
-                        <input type="text" name="full_name" id="full_name" class="form-control" placeholder="John Doe">
-                        <span class="error-msg" id="name_err">Name must be at least 3 characters long</span>
+                        <input type="text" name="full_name" id="full_name" class="form-control" placeholder="John Doe" value="<?= htmlspecialchars($old['full_name'] ?? '') ?>">
+                        <span class="error-msg" id="name_err" style="<?= isset($errors['full_name']) ? 'display:block' : '' ?>"><?= $errors['full_name'] ?? 'Name must be at least 3 characters long' ?></span>
                     </div>
-
-                    <div class="form-group">
+ 
+                    <div class="form-group <?= isset($errors['email']) ? 'has-error' : '' ?>">
                         <label>Email Address</label>
-                        <input type="email" name="email" id="email" class="form-control" placeholder="john@example.com">
-                        <span class="error-msg" id="email_err">Please enter a valid email address</span>
+                        <input type="email" name="email" id="email" class="form-control" placeholder="john@example.com" value="<?= htmlspecialchars($old['email'] ?? '') ?>">
+                        <span class="error-msg" id="email_err" style="<?= isset($errors['email']) ? 'display:block' : '' ?>"><?= $errors['email'] ?? 'Please enter a valid email address' ?></span>
+                        <span class="valid-feedback" id="email_ok">Email is available!</span>
                     </div>
-
-                    <div class="form-group">
+ 
+                    <div class="form-group <?= isset($errors['password']) ? 'has-error' : '' ?>">
                         <label>Password</label>
                         <input type="password" name="password" id="password" class="form-control"
                             placeholder="Min. 6 characters">
-                        <span class="error-msg" id="pass_err">Password must be at least 6 characters long</span>
+                        <span class="error-msg" id="pass_err" style="<?= isset($errors['password']) ? 'display:block' : '' ?>"><?= $errors['password'] ?? 'Password must be at least 6 characters long' ?></span>
                     </div>
 
                     <button type="submit" id="regBtn" class="btn btn-premium btn-block">
@@ -262,35 +283,89 @@
 
     <script>
         $(document).ready(function () {
+            const BASE_URL = '<?= BASE_URL ?>';
+
+            // Validation Helper
+            function validateField(id, condition, errorMsg) {
+                const field = $('#' + id);
+                const group = field.closest('.form-group');
+                const errSpan = group.find('.error-msg');
+
+                if (condition) {
+                    group.removeClass('has-error');
+                    field.addClass('is-valid').removeClass('is-invalid');
+                    errSpan.hide();
+                    return true;
+                } else {
+                    group.addClass('has-error');
+                    field.removeClass('is-valid').addClass('is-invalid');
+                    errSpan.text(errorMsg).show();
+                    return false;
+                }
+            }
+
+            // Real-time Validations
+            $('#full_name').on('input', function () {
+                validateField('full_name', $(this).val().trim().length >= 3, 'Name must be at least 3 characters long.');
+            });
+
+            $('#password').on('input', function () {
+                const passRegex = /^(?=.*[0-9]).{6,}$/;
+                validateField('password', passRegex.test($(this).val()), 'Password must be 6+ chars and contain a number.');
+            });
+
+            // Email AJAX Validation
+            let emailTimeout;
+            $('#email').on('input', function () {
+                const email = $(this).val().trim();
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                const group = $(this).closest('.form-group');
+                const errSpan = $('#email_err');
+                const okSpan = $('#email_ok');
+
+                clearTimeout(emailTimeout);
+                okSpan.hide();
+
+                if (!emailRegex.test(email)) {
+                    group.addClass('has-error');
+                    $(this).removeClass('is-valid').addClass('is-invalid');
+                    errSpan.text('Enter a valid email address.').show();
+                    return;
+                }
+
+                emailTimeout = setTimeout(() => {
+                    $.get(`${BASE_URL}/auth/checkEmailAvailability?email=${email}`, function (res) {
+                        const data = JSON.parse(res);
+                        if (data.available) {
+                            group.removeClass('has-error');
+                            $('#email').addClass('is-valid').removeClass('is-invalid');
+                            errSpan.hide();
+                            okSpan.fadeIn();
+                        } else {
+                            group.addClass('has-error');
+                            $('#email').removeClass('is-valid').addClass('is-invalid');
+                            errSpan.text('This email is already registered.').show();
+                            okSpan.hide();
+                        }
+                    });
+                }, 500);
+            });
+
             $('#regForm').on('submit', function (e) {
-                let valid = true;
+                let isValid = true;
                 const name = $('#full_name').val().trim();
                 const email = $('#email').val().trim();
                 const pass = $('#password').val();
                 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                const passRegex = /^(?=.*[0-9]).{6,}$/;
 
-                $('.form-group').removeClass('has-error');
-                $('.error-msg').hide();
+                if (!validateField('full_name', name.length >= 3, 'Name must be at least 3 characters long.')) isValid = false;
+                if (!validateField('email', emailRegex.test(email), 'Enter a valid email address.')) isValid = false;
+                if (!validateField('password', passRegex.test(pass), 'Password must be 6+ chars and contain a number.')) isValid = false;
 
-                if (name.length < 3) {
-                    $('#full_name').closest('.form-group').addClass('has-error');
-                    $('#name_err').show();
-                    valid = false;
-                }
+                if ($('#email').hasClass('is-invalid')) isValid = false;
 
-                if (!emailRegex.test(email)) {
-                    $('#email').closest('.form-group').addClass('has-error');
-                    $('#email_err').show();
-                    valid = false;
-                }
-
-                if (pass.length < 6) {
-                    $('#password').closest('.form-group').addClass('has-error');
-                    $('#pass_err').show();
-                    valid = false;
-                }
-
-                if (!valid) {
+                if (!isValid) {
                     e.preventDefault();
                 } else {
                     $('#regBtn').prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Processing...');

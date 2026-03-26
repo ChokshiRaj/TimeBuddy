@@ -256,53 +256,85 @@ class ProviderController extends Controller
             $userModel = new User();
             $profile = $userModel->getProfile($_SESSION['user_id']);
 
-            // Handle Image Uploads
-            $imagePath = null;
-            $imagePath2 = null;
-            $imagePath3 = null;
-            $targetDir = "assets/uploads/services/";
-            if (!is_dir($targetDir))
-                mkdir($targetDir, 0777, true);
+            $errors = [];
+            $serviceName = trim($_POST['service_name']);
+            $description = trim($_POST['description']);
+            $duration = (int)$_POST['duration'];
+            $price = (float)$_POST['price'];
+            $contactPhone = trim($_POST['contact_phone']);
+            $locationAddress = trim($_POST['location_address']);
+            $bufferTime = (int)$_POST['buffer_time'];
+            $maxAttendees = (int)$_POST['max_attendees'];
 
-            // Image 1 (Required)
+            // Validations
+            if (empty($serviceName) || strlen($serviceName) < 3) {
+                $errors['service_name'] = "Service name must be at least 3 characters.";
+            }
+            if ($duration <= 0) {
+                $errors['duration'] = "Duration must be greater than 0.";
+            }
+            if ($price <= 0) {
+                $errors['price'] = "Price must be greater than 0.";
+            }
+            if (empty($contactPhone) || !preg_match('/^[0-9+ ]{10,15}$/', $contactPhone)) {
+                $errors['contact_phone'] = "Please enter a valid contact number (10 digits).";
+            }
+            if (empty($locationAddress)) {
+                $errors['location_address'] = "Location address is required.";
+            }
+            if (empty($description) || strlen($description) < 20) {
+                $errors['description'] = "Description must be at least 20 characters.";
+            }
+            if ($bufferTime < 0) {
+                $errors['buffer_time'] = "Buffer time cannot be negative.";
+            }
+            if ($maxAttendees <= 0) {
+                $errors['max_attendees'] = "Max attendees must be at least 1.";
+            }
+            if (empty($_FILES['service_image']['name'])) {
+                $errors['service_image'] = "Main image is required.";
+            }
+
+            if (!empty($errors)) {
+                $_SESSION['form_errors'] = $errors;
+                $_SESSION['old_input'] = $_POST;
+                header('Location: ' . BASE_URL . '/provider/addService');
+                exit();
+            }
+
+            // Handle Image Uploads
+            $imagePath = null; $imagePath2 = null; $imagePath3 = null;
+            $targetDir = "assets/uploads/services/";
+            if (!is_dir($targetDir)) mkdir($targetDir, 0777, true);
+
             if (!empty($_FILES['service_image']['name'])) {
                 $fileName = time() . '_1_' . basename($_FILES["service_image"]["name"]);
                 $targetFilePath = $targetDir . $fileName;
-                if ($this->uploadAndResizeImage($_FILES["service_image"], $targetFilePath, 1200, 800)) {
-                    $imagePath = $targetFilePath;
-                }
+                if ($this->uploadAndResizeImage($_FILES["service_image"], $targetFilePath, 1200, 800)) { $imagePath = $targetFilePath; }
             }
-
-            // Image 2 (Optional)
             if (!empty($_FILES['service_image_2']['name'])) {
                 $fileName = time() . '_2_' . basename($_FILES["service_image_2"]["name"]);
                 $targetFilePath = $targetDir . $fileName;
-                if ($this->uploadAndResizeImage($_FILES["service_image_2"], $targetFilePath, 1200, 800)) {
-                    $imagePath2 = $targetFilePath;
-                }
+                if ($this->uploadAndResizeImage($_FILES["service_image_2"], $targetFilePath, 1200, 800)) { $imagePath2 = $targetFilePath; }
             }
-
-            // Image 3 (Optional)
             if (!empty($_FILES['service_image_3']['name'])) {
                 $fileName = time() . '_3_' . basename($_FILES["service_image_3"]["name"]);
                 $targetFilePath = $targetDir . $fileName;
-                if ($this->uploadAndResizeImage($_FILES["service_image_3"], $targetFilePath, 1200, 800)) {
-                    $imagePath3 = $targetFilePath;
-                }
+                if ($this->uploadAndResizeImage($_FILES["service_image_3"], $targetFilePath, 1200, 800)) { $imagePath3 = $targetFilePath; }
             }
 
             $data = [
                 'provider_id' => $_SESSION['user_id'],
-                'category_id' => $profile['category_id'], // Locked Category
+                'category_id' => $profile['category_id'],
                 'service_mode_id' => $_POST['service_mode_id'],
-                'service_name' => trim($_POST['service_name']),
-                'description' => trim($_POST['description']),
-                'duration' => $_POST['duration'],
-                'price' => $_POST['price'],
-                'contact_phone' => $_POST['contact_phone'],
-                'location_address' => $_POST['location_address'],
-                'buffer_time' => $_POST['buffer_time'],
-                'max_attendees' => $_POST['max_attendees'],
+                'service_name' => $serviceName,
+                'description' => $description,
+                'duration' => $duration,
+                'price' => $price,
+                'contact_phone' => $contactPhone,
+                'location_address' => $locationAddress,
+                'buffer_time' => $bufferTime,
+                'max_attendees' => $maxAttendees,
                 'status' => $_POST['status'],
                 'image_path' => $imagePath,
                 'image_path_2' => $imagePath2,
@@ -310,62 +342,39 @@ class ProviderController extends Controller
             ];
 
             if ($serviceModel->add($data)) {
-                // Notify Admins about the new service
                 require_once 'app/models/Notification.php';
                 $notifModel = new Notification();
                 $admins = $userModel->getAllAdmins();
                 foreach ($admins as $admin) {
-                    $notifModel->create(
-                        $admin['id'],
-                        'New Service Added',
-                        $profile['business_name'] . ' has added a new service: ' . $data['service_name'],
-                        'service_added',
-                        url('/admin/services')
-                    );
+                    $notifModel->create($admin['id'], 'New Service Added', $profile['business_name'] . ' has added a new service: ' . $data['service_name'], 'service_added', url('/admin/services'));
                 }
-
                 header('Location: ' . BASE_URL . '/provider/services?success=added');
                 exit();
             }
         }
     }
+
     public function services()
     {
         $serviceModel = new Service();
-        $data = [
-            'services' => $serviceModel->getAllByProvider($_SESSION['user_id'])
-        ];
-        $this->view('provider/manage_services', $data);
+        $this->view('provider/manage_services', ['services' => $serviceModel->getAllByProvider($_SESSION['user_id'])]);
     }
 
     public function toggleServiceStatus($id)
     {
-        $serviceModel = new Service();
-        // Simple logic: If active make inactive, and vice versa
-        $stmt = $this->db->prepare("UPDATE services SET status = IF(status='active', 'inactive', 'active') WHERE id = :id AND provider_id = :pid");
-        $stmt->execute(['id' => $id, 'pid' => $_SESSION['user_id']]);
-
+        $this->db->prepare("UPDATE services SET status = IF(status='active', 'inactive', 'active') WHERE id = :id AND provider_id = :pid")->execute(['id' => $id, 'pid' => $_SESSION['user_id']]);
         header('Location: ' . BASE_URL . '/provider/services');
         exit();
     }
+
     public function editService($id)
     {
         $serviceModel = new Service();
         $userModel = new User();
         $profile = $userModel->getProfile($_SESSION['user_id']);
-
         $service = $serviceModel->getById($id, $_SESSION['user_id']);
-        if (!$service) {
-            die("Service not found or unauthorized.");
-        }
-
-        $data = [
-            'service' => $service,
-            'category_name' => $profile['category_name'],
-            'modes' => $serviceModel->getAllModes()
-        ];
-
-        $this->view('provider/edit_service', $data);
+        if (!$service) die("Service not found or unauthorized.");
+        $this->view('provider/edit_service', ['service' => $service, 'category_name' => $profile['category_name'], 'modes' => $serviceModel->getAllModes()]);
     }
 
     public function updateService()
@@ -376,55 +385,57 @@ class ProviderController extends Controller
             $profile = $userModel->getProfile($_SESSION['user_id']);
             $id = $_POST['id'];
 
-            // Handle Image Uploads if provided
-            $imagePath = null;
-            $imagePath2 = null;
-            $imagePath3 = null;
+            $errors = [];
+            $serviceName = trim($_POST['service_name']);
+            $description = trim($_POST['description']);
+            $duration = (int)$_POST['duration'];
+            $price = (float)$_POST['price'];
+            $contactPhone = trim($_POST['contact_phone']);
+            $locationAddress = trim($_POST['location_address']);
+            $bufferTime = (int)$_POST['buffer_time'];
+            $maxAttendees = (int)$_POST['max_attendees'];
+
+            if (empty($serviceName) || strlen($serviceName) < 3) $errors['service_name'] = "Service name must be at least 3 characters.";
+            if ($duration <= 0) $errors['duration'] = "Duration must be greater than 0.";
+            if ($price <= 0) $errors['price'] = "Price must be greater than 0.";
+            if (empty($contactPhone) || !preg_match('/^[0-9+ ]{10,15}$/', $contactPhone)) $errors['contact_phone'] = "Please enter a valid contact number (10 digits).";
+            if (empty($locationAddress)) $errors['location_address'] = "Location address is required.";
+            if (empty($description) || strlen($description) < 20) $errors['description'] = "Description must be at least 20 characters.";
+            if ($bufferTime < 0) $errors['buffer_time'] = "Buffer time cannot be negative.";
+            if ($maxAttendees <= 0) $errors['max_attendees'] = "Max attendees must be at least 1.";
+
+            if (!empty($errors)) {
+                $_SESSION['form_errors'] = $errors;
+                $_SESSION['old_input'] = $_POST;
+                header('Location: ' . BASE_URL . '/provider/editService/' . $id);
+                exit();
+            }
+
+            $imagePath = null; $imagePath2 = null; $imagePath3 = null;
             $targetDir = "assets/uploads/services/";
-            if (!is_dir($targetDir))
-                mkdir($targetDir, 0777, true);
+            if (!is_dir($targetDir)) mkdir($targetDir, 0777, true);
 
             if (!empty($_FILES['service_image']['name'])) {
                 $fileName = time() . '_1_' . basename($_FILES["service_image"]["name"]);
                 $targetFilePath = $targetDir . $fileName;
-                if ($this->uploadAndResizeImage($_FILES["service_image"], $targetFilePath, 1200, 800)) {
-                    $imagePath = $targetFilePath;
-                }
+                if ($this->uploadAndResizeImage($_FILES["service_image"], $targetFilePath, 1200, 800)) $imagePath = $targetFilePath;
             }
-
             if (!empty($_FILES['service_image_2']['name'])) {
                 $fileName = time() . '_2_' . basename($_FILES["service_image_2"]["name"]);
                 $targetFilePath = $targetDir . $fileName;
-                if ($this->uploadAndResizeImage($_FILES["service_image_2"], $targetFilePath, 1200, 800)) {
-                    $imagePath2 = $targetFilePath;
-                }
+                if ($this->uploadAndResizeImage($_FILES["service_image_2"], $targetFilePath, 1200, 800)) $imagePath2 = $targetFilePath;
             }
-
             if (!empty($_FILES['service_image_3']['name'])) {
                 $fileName = time() . '_3_' . basename($_FILES["service_image_3"]["name"]);
                 $targetFilePath = $targetDir . $fileName;
-                if ($this->uploadAndResizeImage($_FILES["service_image_3"], $targetFilePath, 1200, 800)) {
-                    $imagePath3 = $targetFilePath;
-                }
+                if ($this->uploadAndResizeImage($_FILES["service_image_3"], $targetFilePath, 1200, 800)) $imagePath3 = $targetFilePath;
             }
 
             $data = [
-                'id' => $id,
-                'service_mode_id' => $_POST['service_mode_id'],
-                'service_name' => trim($_POST['service_name']),
-                'category_id' => $profile['category_id'], // Locked Category
-                'duration' => $_POST['duration'],
-                'price' => $_POST['price'],
-                'contact_phone' => $_POST['contact_phone'],
-                'location_address' => $_POST['location_address'],
-                'description' => trim($_POST['description']),
-                'buffer_time' => $_POST['buffer_time'],
-                'max_attendees' => $_POST['max_attendees'],
-                'status' => $_POST['status'],
-                'provider_id' => $_SESSION['user_id'],
-                'image_path' => $imagePath,
-                'image_path_2' => $imagePath2,
-                'image_path_3' => $imagePath3
+                'id' => $id, 'service_mode_id' => $_POST['service_mode_id'], 'service_name' => $serviceName, 'category_id' => $profile['category_id'],
+                'duration' => $duration, 'price' => $price, 'contact_phone' => $contactPhone, 'location_address' => $locationAddress,
+                'description' => $description, 'buffer_time' => $bufferTime, 'max_attendees' => $maxAttendees, 'status' => $_POST['status'],
+                'provider_id' => $_SESSION['user_id'], 'image_path' => $imagePath, 'image_path_2' => $imagePath2, 'image_path_3' => $imagePath3
             ];
 
             if ($serviceModel->update($data)) {
@@ -433,6 +444,7 @@ class ProviderController extends Controller
             }
         }
     }
+
     public function deleteService($id)
     {
         $serviceModel = new Service();
