@@ -138,7 +138,17 @@ class AuthController extends Controller
             } elseif ($status == 'pending') {
                 header('Location: /TimeBuddy/provider/awaitingApproval');
             } else {
-                header('Location: /TimeBuddy/provider/dashboard');
+                // Check if onboarded — fetch from DB if needed
+                $db = (new Database())->getConnection();
+                $stmt = $db->prepare("SELECT is_onboarded FROM provider_profiles WHERE user_id = ?");
+                $stmt->execute([$_SESSION['user_id']]);
+                $isOnboarded = $stmt->fetchColumn();
+
+                if ($isOnboarded) {
+                    header('Location: /TimeBuddy/provider/calendar');
+                } else {
+                    header('Location: /TimeBuddy/provider/dashboard');
+                }
             }
         } else {
             header('Location: /TimeBuddy/booking/browse');
@@ -166,6 +176,10 @@ class AuthController extends Controller
 
             if (empty($_POST['password']) || strlen($_POST['password']) < 6 || !preg_match('/[0-9]/', $_POST['password'])) {
                 $errors['password'] = "Password must be at least 6 characters and contain at least one number.";
+            }
+
+            if ($_POST['password'] !== ($_POST['password_confirm'] ?? '')) {
+                $errors['password_confirm'] = "Passwords do not match.";
             }
 
             // Role-Specific Validations
@@ -237,9 +251,20 @@ class AuthController extends Controller
                     $mailService->sendTemplate('customer_welcome', $_POST['email'], $emailData);
                 }
 
-                // Success: Set a message and go to login
+                // AUTO-LOGIN: Fetch newly created user and start session
+                $user = $userModel->findByEmail($_POST['email']);
+                if ($user) {
+                    $_SESSION['user_id'] = $user['id'];
+                    $_SESSION['role'] = $user['role'];
+                    $_SESSION['status'] = $user['status'];
+                    $_SESSION['full_name'] = $user['full_name'];
+                    session_write_close();
+                    $this->redirectUser($user['role'], $user['status']);
+                }
+
+                // Fallback (should not usually hit this)
                 $_SESSION['reg_success'] = "Account created successfully! You can now login.";
-                session_write_close(); // Close session before redirect
+                session_write_close();
                 header('Location: /TimeBuddy/auth/login');
                 exit();
             } else {

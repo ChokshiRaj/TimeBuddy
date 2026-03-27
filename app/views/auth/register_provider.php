@@ -289,6 +289,13 @@
                         <span class="error-msg" id="pass_err" style="<?= isset($errors['password']) ? 'display:block' : '' ?>"><?= $errors['password'] ?? 'Password must be 6+ chars and contain a number' ?></span>
                     </div>
 
+                    <div class="form-group" id="confirm_pass_group">
+                        <label>Confirm Password</label>
+                        <input type="password" name="password_confirm" id="password_confirm" class="form-control"
+                            placeholder="Repeat your password">
+                        <span class="error-msg" id="conf_pass_err">Passwords do not match</span>
+                    </div>
+
                     <div class="form-group <?= isset($errors['accept_terms']) ? 'has-error' : '' ?>" style="margin-top: 30px;">
                         <div class="checkbox">
                             <label style="font-size: 13px; color: #64748b;">
@@ -413,6 +420,8 @@
                 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                 const passRegex = /^(?=.*[0-9]).{6,}$/;
                 const phoneRegex = /^[0-9]{10}$/;
+                const pass = $('#password').val();
+                const pass_conf = $('#password_confirm').val();
 
                 if (!validateField('full_name', $('#full_name').val().trim().length >= 3, 'Full name must be at least 3 characters.')) isValid = false;
                 if (!validateField('email', emailRegex.test($('#email').val().trim()), 'Enter a valid email address.')) isValid = false;
@@ -421,8 +430,18 @@
                 if (!validateField('category_id', $('#category_id').val() !== "", 'Please select a business category.')) isValid = false;
                 if (!validateField('address', $('#address').val().trim() !== "", 'Business address is required.')) isValid = false;
                 if (!validateField('service_description', $('#service_description').val().trim().length >= 20, 'Description must be at least 20 characters.')) isValid = false;
-                if (!validateField('password', passRegex.test($('#password').val()), 'Password must be 6+ chars and contain a number.')) isValid = false;
+                if (!validateField('password', passRegex.test(pass), 'Password must be 6+ chars and contain a number.')) isValid = false;
                 
+                // Confirm Password Check
+                if (pass !== pass_conf) {
+                    $('#confirm_pass_group').addClass('has-error');
+                    $('#conf_pass_err').show();
+                    isValid = false;
+                } else {
+                    $('#confirm_pass_group').removeClass('has-error');
+                    $('#conf_pass_err').hide();
+                }
+
                 if (!$('#accept_terms').is(':checked')) {
                     $('#terms_err').show();
                     isValid = false;

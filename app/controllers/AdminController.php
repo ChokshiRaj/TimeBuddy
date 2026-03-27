@@ -37,13 +37,21 @@ class AdminController extends Controller
                 exit();
             }
             $name = trim($_POST['name']);
+            if (empty($name)) {
+                $_SESSION['error'] = "Category name is required.";
+                header('Location: ' . BASE_URL . '/admin/categories');
+                exit();
+            }
+
             $is_featured = isset($_POST['is_featured']) ? 1 : 0;
             $categoryModel = new Category();
             if ($categoryModel->addFull($name, $is_featured)) {
-                header('Location: ' . BASE_URL . '/admin/categories');
+                header('Location: ' . BASE_URL . '/admin/categories?success=added');
                 exit();
             } else {
-                die("Error adding category.");
+                $_SESSION['error'] = "Error adding category.";
+                header('Location: ' . BASE_URL . '/admin/categories');
+                exit();
             }
         }
     }
@@ -56,10 +64,15 @@ class AdminController extends Controller
             }
             $id = $_POST['id'];
             $name = trim($_POST['name']);
+            if (empty($name)) {
+                $_SESSION['error'] = "Category name is required.";
+                header('Location: ' . BASE_URL . '/admin/categories');
+                exit();
+            }
             $is_featured = isset($_POST['is_featured']) ? 1 : 0;
             $categoryModel = new Category();
             if ($categoryModel->updateFull($id, $name, $is_featured)) {
-                header('Location: ' . BASE_URL . '/admin/categories');
+                header('Location: ' . BASE_URL . '/admin/categories?success=updated');
                 exit();
             }
         }
@@ -104,6 +117,10 @@ class AdminController extends Controller
                 $this->handleCsrfFailure();
             }
             $name = trim($_POST['name']);
+            if (empty($name)) {
+                header('Location: ' . BASE_URL . '/admin/categories?error=mode_name_required');
+                exit();
+            }
             $icon = $_POST['icon'] ?? 'fa-briefcase';
             $description = $_POST['description'] ?? '';
 
@@ -123,6 +140,10 @@ class AdminController extends Controller
             }
             $id = $_POST['id'];
             $name = trim($_POST['name']);
+            if (empty($name)) {
+                header('Location: ' . BASE_URL . '/admin/categories?error=mode_name_required');
+                exit();
+            }
             $icon = $_POST['icon'] ?? 'fa-briefcase';
             $description = $_POST['description'] ?? '';
 
@@ -261,7 +282,11 @@ class AdminController extends Controller
             $user = $userModel->getUserById($id);
 
             if ($user) {
-                $reason = isset($_POST['reason']) ? trim($_POST['reason']) : 'Documentation provided was insufficient or did not meet our quality standards.';
+                $reason = trim($_POST['reason'] ?? '');
+                if (empty($reason)) {
+                    header('Location: ' . BASE_URL . '/admin/providers?error=reason_required');
+                    exit();
+                }
 
                 if ($userModel->rejectProvider($id, $reason)) {
                     // Send Rejection Email with Reason

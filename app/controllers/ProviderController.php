@@ -528,6 +528,12 @@ class ProviderController extends Controller
                 'avatar' => $avatarPath
             ];
 
+            // VALIDATION: Required fields for Launchpad Step 1
+            if (empty($data['phone_number']) || empty($data['address']) || $data['years_experience'] <= 0) {
+                header('Location: ' . BASE_URL . '/provider/profile?error=required_fields');
+                exit();
+            }
+
             if ($userModel->updateProfile($providerId, $data)) {
                 $_SESSION['full_name'] = $data['full_name']; // Update session name too
                 header('Location: ' . BASE_URL . '/provider/profile?success=1');
@@ -792,7 +798,12 @@ class ProviderController extends Controller
                 }
             }
 
-            if ($newStatus === 'cancelled' && $reason) {
+            if ($newStatus === 'cancelled') {
+                if (empty($reason)) {
+                    header('Content-Type: application/json');
+                    echo json_encode(['success' => false, 'error' => 'Cancellation reason is required.']);
+                    exit();
+                }
                 $stmt = $this->db->prepare("UPDATE appointments SET status = ?, cancellation_reason = ?, cancelled_by = 'provider' WHERE id = ? AND provider_id = ?");
                 $result = $stmt->execute([$newStatus, $reason, $appointmentId, $providerId]);
             } else {
@@ -1103,6 +1114,12 @@ class ProviderController extends Controller
             require_once 'app/models/ProviderSetting.php';
             $settingsModel = new ProviderSetting();
             $providerId = $_SESSION['user_id'];
+
+            // VALIDATION: Razorpay Keys mandatory for Step 2
+            if (empty($_POST['razorpay_key_id']) || empty($_POST['razorpay_key_secret'])) {
+                header('Location: ' . BASE_URL . '/provider/settings?error=keys_required');
+                exit();
+            }
 
             if ($settingsModel->update($providerId, $_POST)) {
                 header('Location: ' . BASE_URL . '/provider/settings?success=settings_updated');

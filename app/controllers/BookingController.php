@@ -579,6 +579,12 @@ class BookingController extends Controller
         $stmt = $this->db->prepare("UPDATE customer_profiles SET mobile_number = ?, age = ?, gender = ?, address = ?, city = ?, pincode = ? WHERE user_id = ?");
         $stmt->execute([$customerPhone, $customerAge, $customerGender, $customerAddress, $customerCity, $customerPincode, $customerId]);
 
+        // VALIDATION: Address required for Home Service (Mode 2)
+        if ($selectedModeId == 2 && empty($customerAddress)) {
+            header('Location: ' . BASE_URL . '/booking/schedule/' . $serviceId . '?error=address_required' . ($rescheduleId ? '&reschedule=' . $rescheduleId : ''));
+            exit();
+        }
+
         // Get service details including buffer and provider settings
         $stmt = $this->db->prepare("
             SELECT s.provider_id, s.duration, s.buffer_time as service_buffer, s.service_name, s.price,

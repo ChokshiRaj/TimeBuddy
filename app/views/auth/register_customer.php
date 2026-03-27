@@ -253,6 +253,13 @@
                         <span class="error-msg" id="pass_err" style="<?= isset($errors['password']) ? 'display:block' : '' ?>"><?= $errors['password'] ?? 'Password must be at least 6 characters long' ?></span>
                     </div>
 
+                    <div class="form-group" id="confirm_pass_group">
+                        <label>Confirm Password</label>
+                        <input type="password" name="password_confirm" id="password_confirm" class="form-control"
+                            placeholder="Repeat your password">
+                        <span class="error-msg" id="conf_pass_err">Passwords do not match</span>
+                    </div>
+
                     <button type="submit" id="regBtn" class="btn btn-premium btn-block">
                         Create Account <i class="fa fa-user-plus" style="margin-left: 8px; font-size: 12px;"></i>
                     </button>
@@ -356,12 +363,23 @@
                 const name = $('#full_name').val().trim();
                 const email = $('#email').val().trim();
                 const pass = $('#password').val();
+                const pass_conf = $('#password_confirm').val();
                 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                 const passRegex = /^(?=.*[0-9]).{6,}$/;
 
                 if (!validateField('full_name', name.length >= 3, 'Name must be at least 3 characters long.')) isValid = false;
                 if (!validateField('email', emailRegex.test(email), 'Enter a valid email address.')) isValid = false;
                 if (!validateField('password', passRegex.test(pass), 'Password must be 6+ chars and contain a number.')) isValid = false;
+                
+                // Confirm Password Check
+                if (pass !== pass_conf) {
+                    $('#confirm_pass_group').addClass('has-error');
+                    $('#conf_pass_err').show();
+                    isValid = false;
+                } else {
+                    $('#confirm_pass_group').removeClass('has-error');
+                    $('#conf_pass_err').hide();
+                }
 
                 if ($('#email').hasClass('is-invalid')) isValid = false;
 
