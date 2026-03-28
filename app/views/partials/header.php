@@ -367,7 +367,10 @@ $dotColors = [
 
 <?php if (function_exists('getSetting') && getSetting('cookie_notice_enabled') === 'on'): ?>
     <div id="cookie-notice" style="display: none;">
-        <div class="cookie-notice__text"><?= htmlspecialchars_decode(getSetting('cookie_notice_content')) ?></div>
+        <div class="cookie-notice__text">
+            <?= htmlspecialchars_decode(getSetting('cookie_notice_content')) ?>
+            <a href="<?= BASE_URL ?>/home/cookies" style="color: var(--nav-active); text-decoration: underline; margin-left:8px; font-weight:600;">Read Policy</a>
+        </div>
         <button id="accept-cookie-btn" class="cookie-notice__btn">Accept</button>
     </div>
 <?php endif; ?>

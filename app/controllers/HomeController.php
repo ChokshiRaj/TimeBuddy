@@ -27,6 +27,14 @@ class HomeController extends Controller
         ]);
     }
 
+    public function cookies()
+    {
+        $this->view('legal', [
+            'title' => 'Cookie Policy',
+            'content' => getSetting('cookie_policy')
+        ]);
+    }
+
     public function privacy()
     {
         $this->view('legal', [

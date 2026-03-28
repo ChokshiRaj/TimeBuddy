@@ -73,6 +73,7 @@ $site_name = getSetting('site_name') ?: 'TimeBuddy';
                             <li><a href="<?= url('/auth/login') ?>">Login Area</a></li>
                         <?php endif; ?>
                         <li><a href="<?= url('/home/terms') ?>">Terms of Use</a></li>
+                        <li><a href="<?= url('/home/cookies') ?>">Cookie Policy</a></li>
                         <li><a href="<?= url('/home/about') ?>">About Us</a></li>
                     </ul>
                 </div>
