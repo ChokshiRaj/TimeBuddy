@@ -444,9 +444,8 @@
                     <li><a href="#system" data-toggle="tab"><i class="glyphicon glyphicon-off"></i> Maintenance</a></li>
                     <li><a href="#mail" data-toggle="tab"><i class="glyphicon glyphicon-envelope"></i> Email Config</a>
                     </li>
-                    <li><a href="#google" data-toggle="tab"><i class="glyphicon glyphicon-globe"></i> Google
-                            Services</a>
-                    </li>
+                    <li><a href="#google" data-toggle="tab"><i class="glyphicon glyphicon-globe"></i> Google Services</a></li>
+                    <li><a href="#compliance" data-toggle="tab"><i class="glyphicon glyphicon-check"></i> Compliance</a></li>
                 </ul>
             </div>
         </div>
@@ -759,6 +758,30 @@
                                     placeholder="Enter Google Maps API Key">
                                 <i class="glyphicon glyphicon-eye-open toggle-password"></i>
                             </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane" id="compliance">
+                        <h4>Compliance & Cookies</h4>
+                        <div class="switch-group">
+                            <div class="switch-info">
+                                <i class="glyphicon glyphicon-bullhorn"></i>
+                                <div class="switch-text">
+                                    <h5>Cookie Notice</h5>
+                                    <p>When enabled, a cookie consent banner will be shown to new visitors.</p>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="hidden" name="settings[cookie_notice_enabled]" value="off">
+                                <input type="checkbox" name="settings[cookie_notice_enabled]" id="cookieNoticeToggle" value="on" <?= ($settings['cookie_notice_enabled'] ?? 'off') == 'on' ? 'checked' : '' ?>>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Cookie Notice Content</label>
+                            <textarea name="settings[cookie_notice_content]" class="summernote"><?= $settings['cookie_notice_content'] ?? 'We use cookies to improve your experience. By continuing to browse, you agree to our use of cookies.' ?></textarea>
+                            <p class="text-muted">This message will appear in the cookie banner at the bottom of the screen.</p>
                         </div>
                     </div>
                 </div>

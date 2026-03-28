@@ -366,9 +366,9 @@ $dotColors = [
 <div id="toast-container"></div>
 
 <?php if (function_exists('getSetting') && getSetting('cookie_notice_enabled') === 'on'): ?>
-    <div id="cookie-notice">
+    <div id="cookie-notice" style="display: none;">
         <div class="cookie-notice__text"><?= htmlspecialchars_decode(getSetting('cookie_notice_content')) ?></div>
-        <button onclick="this.closest('#cookie-notice').style.display='none'" class="cookie-notice__btn">Accept</button>
+        <button id="accept-cookie-btn" class="cookie-notice__btn">Accept</button>
     </div>
 <?php endif; ?>
 
@@ -1616,6 +1616,28 @@ $dotColors = [
             });
 
         setInterval(refreshNotifications, 5000);
+
+        /* ─── Persistent Cookie Notice ─── */
+        const cookieNotice = document.getElementById('cookie-notice');
+        const acceptBtn = document.getElementById('accept-cookie-btn');
+        
+        if (cookieNotice && !localStorage.getItem('tb_cookie_accepted')) {
+            // Slight delay to avoid layout shift instantly
+            setTimeout(() => {
+                cookieNotice.style.display = 'flex';
+                cookieNotice.style.opacity = '0';
+                cookieNotice.style.transition = 'opacity 0.4s ease';
+                requestAnimationFrame(() => cookieNotice.style.opacity = '1');
+            }, 800);
+        }
+
+        if (acceptBtn) {
+            acceptBtn.addEventListener('click', () => {
+                localStorage.setItem('tb_cookie_accepted', 'true');
+                cookieNotice.style.opacity = '0';
+                setTimeout(() => cookieNotice.style.display = 'none', 400);
+            });
+        }
 
         /* ── Service Worker ── */
         if ('serviceWorker' in navigator) {
