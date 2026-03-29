@@ -16,7 +16,26 @@ class HomeController extends Controller
 
     public function joinAsProvider()
     {
-        $this->view('provider_landing');
+        // Fetch Real Statistics from the system
+        $stats = [];
+
+        // 1. Active Providers
+        $stmt = $this->db->query("SELECT COUNT(*) FROM users WHERE role = 'provider'");
+        $stats['provider_count'] = $stmt->fetchColumn();
+
+        // 2. Total Appointments Booked
+        $stmt = $this->db->query("SELECT COUNT(*) FROM appointments");
+        $stats['appointment_count'] = $stmt->fetchColumn();
+
+        // 3. Total Revenue Processed
+        $stmt = $this->db->query("SELECT SUM(amount) FROM payments WHERE status = 'completed'");
+        $stats['total_revenue'] = $stmt->fetchColumn() ?: 0;
+
+        // 4. Average Provider Rating
+        $stmt = $this->db->query("SELECT AVG(rating) FROM reviews");
+        $stats['avg_rating'] = round($stmt->fetchColumn() ?: 5.0, 1);
+
+        $this->view('provider_landing', $stats);
     }
 
     public function terms()

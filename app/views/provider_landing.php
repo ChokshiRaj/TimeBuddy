@@ -597,10 +597,10 @@
     <!-- Hero Section -->
     <section class="hero-section text-center">
         <div class="container" data-aos="fade-up">
-            <span class="hero-badge"><i class="fa fa-star"></i> The Premium Tech Stack for Service Providers</span>
-            <h1 class="hero-title">Automate Your Booking.<br><span>Scale Your Business.</span></h1>
-            <p class="hero-description">Stop managing appointments via messy DMs and calls. TimeBuddy gives you a
-                professional digital storefront with automated scheduling, payments, and client management.</p>
+            <span class="hero-badge"><i class="fa fa-star"></i> The best tools for your work</span>
+            <h1 class="hero-title">Manage Your Bookings.<br><span>Grow Your Work.</span></h1>
+            <p class="hero-description">Stop booking clients through messy texts and calls. TimeBuddy gives you a
+                simple page for your bookings, payments, and clients.</p>
 
             <div class="hero-buttons">
                 <a href="<?= BASE_URL ?>/auth/registerProvider" class="btn-premium">Get Started for Free <i
@@ -638,30 +638,25 @@
                 <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80"
                     alt="TimeBuddy Dashboard" class="hero-main-img">
             </div>
-            </div>
+        </div>
         </div>
     </section>
 
-    <!-- Logo/Stats Cloud -->
     <section class="logo-cloud text-center">
         <div class="container">
-            <p>Trusted by thriving professionals worldwide</p>
+            <p>Used by many great providers like you</p>
             <div class="trusted-stats">
                 <div class="trusted-stat">
-                    <h4>10k+</h4>
+                    <h4><?= number_format($provider_count) ?>+</h4>
                     <span>Active Providers</span>
                 </div>
                 <div class="trusted-stat">
-                    <h4>1.2M</h4>
-                    <span>Appointments Booked</span>
+                    <h4><?= number_format($appointment_count) ?></h4>
+                    <span>Bookings Made</span>
                 </div>
                 <div class="trusted-stat">
-                    <h4>$50M+</h4>
-                    <span>Revenue Processed</span>
-                </div>
-                <div class="trusted-stat">
-                    <h4>4.9/5</h4>
-                    <span>Provider Rating</span>
+                    <h4><?= $avg_rating ?>/5</h4>
+                    <span>User Rating</span>
                 </div>
             </div>
         </div>
@@ -671,17 +666,17 @@
     <section class="comparison-section">
         <div class="container">
             <div class="text-center" style="margin-bottom: 60px;">
-                <h2 style="font-size: 42px;">Why Ditch the Old Way?</h2>
-                <p class="hero-description">Manual booking management is throttling your growth. See the difference.</p>
+                <h2 style="font-size: 42px;">Why Change How You Work?</h2>
+                <p class="hero-description">Booking by hand stops you from growing. See the difference below.</p>
             </div>
 
             <div class="row">
                 <div class="col-md-10 col-md-offset-1">
                     <div class="comparison-table">
                         <div class="comp-header">
-                            <div>Operational Feature</div>
-                            <div class="text-center" style="opacity: 0.7;">Without TimeBuddy</div>
-                            <div class="text-center" style="color:#a7f3d0;">With TimeBuddy</div>
+                            <div>Feature</div>
+                            <div class="text-center" style="opacity: 0.7;">Old Way</div>
+                            <div class="text-center" style="color:#a7f3d0;">With Us</div>
                         </div>
                         <div class="comp-row">
                             <div class="comp-feature">Booking Acceptance</div>
@@ -696,10 +691,10 @@
                             <div class="comp-timebuddy"><i class="fa fa-envelope"></i> Automated Emails</div>
                         </div>
                         <div class="comp-row">
-                            <div class="comp-feature">Schedule Management</div>
-                            <div class="comp-manual"><i class="fa fa-times" style="color:var(--danger)"></i> Messy paper
-                                planners</div>
-                            <div class="comp-timebuddy"><i class="fa fa-calendar-alt"></i> Smart Drag-drop UI</div>
+                            <div class="comp-feature">Advance Payments</div>
+                            <div class="comp-manual"><i class="fa fa-times" style="color:var(--danger)"></i> Losing money on
+                                no-shows</div>
+                            <div class="comp-timebuddy"><i class="fa fa-money-bill-wave"></i> Secured Online Deposits</div>
                         </div>
                         <div class="comp-row">
                             <div class="comp-feature">Business Insights</div>
@@ -732,11 +727,12 @@
                 </div>
                 <div class="col-md-6">
                     <div class="feature-content">
-                        <span class="feature-tag">Command Center</span>
-                        <h2>A Dashboard Built for Total Control.</h2>
-                        <p style="font-size:18px; color:var(--text-muted); margin-bottom: 30px;">Stop jumping between
-                            multiple apps. Manage your services, track daily appointments, and analyze revenue trends
-                            from one beautiful interface.</p>
+                        <span class="feature-tag">Your Workspace</span>
+                        <h2>One Place to Manage Everything.</h2>
+                        <p style="font-size:18px; color:var(--text-muted); margin-bottom: 30px;">Stop using many
+                            different
+                            apps. Check your work, see daily bookings, and track your money
+                            from one simple page.</p>
 
                         <ul class="feature-list">
                             <li><i class="fa fa-check-circle"></i> Clean, distraction-free interface</li>
@@ -762,11 +758,11 @@
                 </div>
                 <div class="col-md-6">
                     <div class="feature-content">
-                        <span class="feature-tag">Client Experience</span>
-                        <h2>Deliver a Premium User Journey.</h2>
-                        <p style="font-size:18px; color:var(--text-muted); margin-bottom: 30px;">Build a high-end brand
-                            perception. From the moment they arrive on your booking page to the post-appointment review,
-                            looking professional has never been easier.</p>
+                        <span class="feature-tag">For Your Clients</span>
+                        <h2>Make it Easy for Your Clients.</h2>
+                        <p style="font-size:18px; color:var(--text-muted); margin-bottom: 30px;">Look more professional.
+                            From booking a time to paying and leaving a review,
+                            it has never been this simple.</p>
 
                         <ul class="feature-list">
                             <li><i class="fa fa-check-circle"></i> Frictionless one-click booking</li>
@@ -784,8 +780,8 @@
     <section class="section-padding testimonial-section">
         <div class="container">
             <div class="text-center" style="margin-bottom: 80px;">
-                <span class="hero-badge">Wall of Love</span>
-                <h2 style="font-size: 42px;">Don't Just Take Our Word For It.</h2>
+                <span class="hero-badge">What providers say</span>
+                <h2 style="font-size: 42px;">See why others like us.</h2>
             </div>
 
             <div class="row">
@@ -858,33 +854,33 @@
             <div class="row">
                 <div class="col-md-5">
                     <span class="hero-badge">Support</span>
-                    <h2 style="font-size: 42px; margin: 15px 0;">Questions?<br>We have answers.</h2>
+                    <h2 style="font-size: 42px; margin: 15px 0;">Questions?<br>We can help.</h2>
                     <p class="hero-description" style="margin-left:0; max-width: 400px;">Everything you need to know
                         about the product and billing. For anything else, our support team is 24/7.</p>
                 </div>
                 <div class="col-md-7">
                     <div class="faq-item">
-                        <div class="faq-question">How quickly can I start accepting bookings? <i
-                                class="fa fa-chevron-down" style="font-size:14px;"></i></div>
+                        <div class="faq-question">When can I start? <i class="fa fa-chevron-down"
+                                style="font-size:14px;"></i></div>
                         <div class="faq-answer">Almost instantly. Once you register, verify your email, and create your
                             first service listing, your public profile is live and ready to accept bookings from
                             clients.</div>
                     </div>
                     <div class="faq-item">
-                        <div class="faq-question">Do you take a percentage of my sales? <i class="fa fa-chevron-down"
+                        <div class="faq-question">Do you take any of my money? <i class="fa fa-chevron-down"
                                 style="font-size:14px;"></i></div>
                         <div class="faq-answer">No. Unlike marketplace apps that steal your margins, we only charge a
                             flat monthly subscription. Your revenue is 100% yours to keep.</div>
                     </div>
                     <div class="faq-item">
-                        <div class="faq-question">What if a client needs to cancel or reschedule? <i
-                                class="fa fa-chevron-down" style="font-size:14px;"></i></div>
+                        <div class="faq-question">Can clients change their time? <i class="fa fa-chevron-down"
+                                style="font-size:14px;"></i></div>
                         <div class="faq-answer">Clients get a self-service link in their confirmation email. Depending
                             on your cancellation policy, they can reschedule themselves automatically, freeing you from
                             manual admin work.</div>
                     </div>
                     <div class="faq-item">
-                        <div class="faq-question">Is the platform secure? <i class="fa fa-chevron-down"
+                        <div class="faq-question">Is my data safe? <i class="fa fa-chevron-down"
                                 style="font-size:14px;"></i></div>
                         <div class="faq-answer">Yes, we use industry-standard encryption to protect your data and your
                             clients' data. We are fully compliant with modern data protection regulations.</div>
@@ -899,8 +895,8 @@
         <div class="container">
             <div class="bottom-cta">
                 <div class="pattern-bg"></div>
-                <h2>Stop Admin Work. Start Growing.</h2>
-                <p>Join thousands of high-end professionals leveraging TimeBuddy to scale their businesses.</p>
+                <h2>Ready to Start?</h2>
+                <p>Join many other providers who use our tools to work better.</p>
                 <a href="<?= BASE_URL ?>/auth/registerProvider" class="btn-premium">Create Your Account in 2 Mins</a>
                 <div style="margin-top: 20px; font-weight: 500; font-size: 14px; opacity: 0.8;">No credit card required
                     for Starter account.</div>
