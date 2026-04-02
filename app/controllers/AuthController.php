@@ -138,7 +138,17 @@ class AuthController extends Controller
             } elseif ($status == 'pending') {
                 header('Location: /TimeBuddy/provider/awaitingApproval');
             } else {
-                header('Location: /TimeBuddy/provider/dashboard');
+                // Check if onboarded — fetch from DB if needed
+                $db = (new Database())->getConnection();
+                $stmt = $db->prepare("SELECT is_onboarded FROM provider_profiles WHERE user_id = ?");
+                $stmt->execute([$_SESSION['user_id']]);
+                $isOnboarded = $stmt->fetchColumn();
+
+                if ($isOnboarded) {
+                    header('Location: /TimeBuddy/provider/calendar');
+                } else {
+                    header('Location: /TimeBuddy/provider/dashboard');
+                }
             }
         } else {
             header('Location: /TimeBuddy/booking/browse');
@@ -151,14 +161,64 @@ class AuthController extends Controller
             if (!$this->validateCsrfToken()) {
                 $this->handleCsrfFailure();
             }
-            if ($_POST['role'] == 'provider' && !isset($_POST['accept_terms'])) {
-                $_SESSION['reg_error'] = "You must accept the terms and conditions to register.";
-                session_write_close(); // Close session before redirect
-                header('Location: /TimeBuddy/auth/registerProvider');
-                exit();
+
+            $errors = [];
+            $role = $_POST['role'] ?? 'customer';
+
+            // Universal Validations
+            if (empty(trim($_POST['full_name'])) || strlen(trim($_POST['full_name'])) < 3) {
+                $errors['full_name'] = "Full name must be at least 3 characters.";
+            }
+
+            if (!filter_var($_POST['email'], FILTER_VALIDATE_EMAIL)) {
+                $errors['email'] = "Please enter a valid email address.";
+            }
+
+            if (empty($_POST['password']) || strlen($_POST['password']) < 6 || !preg_match('/[0-9]/', $_POST['password'])) {
+                $errors['password'] = "Password must be at least 6 characters and contain at least one number.";
+            }
+
+            if ($_POST['password'] !== ($_POST['password_confirm'] ?? '')) {
+                $errors['password_confirm'] = "Passwords do not match.";
+            }
+
+            // Role-Specific Validations
+            if ($role === 'provider') {
+                if (empty(trim($_POST['business_name']))) {
+                    $errors['business_name'] = "Business name is required.";
+                }
+                if (empty($_POST['category_id'])) {
+                    $errors['category_id'] = "Please select a business category.";
+                }
+                if (empty(trim($_POST['phone_number'])) || !preg_match('/^[0-9]{10}$/', trim($_POST['phone_number']))) {
+                    $errors['phone_number'] = "Please enter a valid 10-digit phone number.";
+                }
+                if (empty(trim($_POST['address']))) {
+                    $errors['address'] = "Business address is required.";
+                }
+                if (empty(trim($_POST['service_description'])) || strlen(trim($_POST['service_description'])) < 20) {
+                    $errors['service_description'] = "Service description must be at least 20 characters.";
+                }
+                if (!isset($_POST['accept_terms'])) {
+                    $errors['accept_terms'] = "You must accept the terms and conditions.";
+                }
             }
 
             $userModel = new User();
+
+            // Check if email exists
+            if (!isset($errors['email']) && $userModel->findByEmail($_POST['email'])) {
+                $errors['email'] = "This email is already registered.";
+            }
+
+            if (!empty($errors)) {
+                $_SESSION['reg_errors'] = $errors;
+                $_SESSION['old_input'] = $_POST;
+                session_write_close();
+                $redirect = ($role === 'provider') ? '/auth/registerProvider' : '/auth/registerCustomer';
+                header('Location: /TimeBuddy' . $redirect);
+                exit();
+            }
 
             // Pass the entire $_POST array to the model
             // The model handles splitting data into 'users' and 'provider_profiles'
@@ -191,14 +251,25 @@ class AuthController extends Controller
                     $mailService->sendTemplate('customer_welcome', $_POST['email'], $emailData);
                 }
 
-                // Success: Set a message and go to login
+                // AUTO-LOGIN: Fetch newly created user and start session
+                $user = $userModel->findByEmail($_POST['email']);
+                if ($user) {
+                    $_SESSION['user_id'] = $user['id'];
+                    $_SESSION['role'] = $user['role'];
+                    $_SESSION['status'] = $user['status'];
+                    $_SESSION['full_name'] = $user['full_name'];
+                    session_write_close();
+                    $this->redirectUser($user['role'], $user['status']);
+                }
+
+                // Fallback (should not usually hit this)
                 $_SESSION['reg_success'] = "Account created successfully! You can now login.";
-                session_write_close(); // Close session before redirect
+                session_write_close();
                 header('Location: /TimeBuddy/auth/login');
                 exit();
             } else {
                 // Failure: Redirect back with error
-                $_SESSION['reg_error'] = "Registration failed. The email might already be in use.";
+                $_SESSION['reg_error'] = "Registration failed due to a system error. Please try again.";
 
                 // Redirect back to the correct page based on role
                 if ($_POST['role'] == 'provider') {
@@ -211,6 +282,20 @@ class AuthController extends Controller
                 exit();
             }
         }
+    }
+
+    public function checkEmailAvailability()
+    {
+        $email = filter_var($_GET['email'] ?? '', FILTER_VALIDATE_EMAIL);
+        if (!$email) {
+            echo json_encode(['available' => false, 'message' => 'Invalid email']);
+            exit;
+        }
+
+        $userModel = new User();
+        $user = $userModel->findByEmail($email);
+        echo json_encode(['available' => !$user]);
+        exit;
     }
     public function logout()
     {

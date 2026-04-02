@@ -776,6 +776,23 @@
             <input type="hidden" name="time" id="inputTime">
 
             <div class="wizard-content">
+                <?php if (isset($_GET['error'])): ?>
+                    <div class="alert alert-danger"
+                        style="border-radius: 12px; margin-bottom: 30px; border: 1px solid #fee2e2; background: #fef2f2; color: #b91c1c; font-weight: 600; padding: 15px 20px; display: flex; align-items: center; gap: 12px;">
+                        <i class="fa fa-exclamation-circle" style="font-size: 18px;"></i>
+                        <span>
+                            <?php 
+                                    switch($_GET['error']) {
+                                        case 'slot_taken': echo "This slot was just booked by someone else. Please select a different time."; break;
+                                        case 'address_required': echo "An address is required for Home Service. Please go back to Step 2 and provide your details."; break;
+                                        case 'outside_hours': echo "Selected time is no longer available. Please select another slot."; break;
+                                        default: echo "Something went wrong. Please try again.";
+                                    }
+                                ?>
+                        </span>
+                    </div>
+                <?php endif; ?>
+
                 <!-- STEP 1 -->
                 <div class="step-container active" id="step-1">
                     <div class="date-slots-flex">

@@ -635,6 +635,7 @@
                 $('#quick-actions').show();
             });
 
+
             function updateAppointmentRemote(appointmentId, newStatus, reason = null) {
                 $.ajax({
                     url: '<?= BASE_URL ?>/provider/updateAppointmentStatus',

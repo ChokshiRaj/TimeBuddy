@@ -369,7 +369,13 @@ $dotColors = [
     <div id="cookie-notice" style="display: none;">
         <div class="cookie-notice__text">
             <?= htmlspecialchars_decode(getSetting('cookie_notice_content')) ?>
+<<<<<<< HEAD
             <a href="<?= BASE_URL ?>/home/cookies" style="color: var(--nav-active); text-decoration: underline; margin-left:8px; font-weight:600;">Read Policy</a>
+=======
+            <a href="<?= BASE_URL ?>/home/cookies"
+                style="color: var(--nav-active); text-decoration: underline; margin-left:8px; font-weight:600;">Read
+                Policy</a>
+>>>>>>> bdc669a8a5c332763ddbfa28175760f80e9763a1
         </div>
         <button id="accept-cookie-btn" class="cookie-notice__btn">Accept</button>
     </div>
@@ -1623,7 +1629,11 @@ $dotColors = [
         /* ─── Persistent Cookie Notice ─── */
         const cookieNotice = document.getElementById('cookie-notice');
         const acceptBtn = document.getElementById('accept-cookie-btn');
+<<<<<<< HEAD
         
+=======
+
+>>>>>>> bdc669a8a5c332763ddbfa28175760f80e9763a1
         if (cookieNotice && !localStorage.getItem('tb_cookie_accepted')) {
             // Slight delay to avoid layout shift instantly
             setTimeout(() => {
