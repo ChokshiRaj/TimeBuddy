@@ -418,13 +418,13 @@
                                 <div class="col-md-6 mb-4" style="margin-bottom: 20px;">
                                     <label class="form-label">Professional Full Name</label>
                                     <input type="text" name="full_name" id="full_name" class="form-control"
-                                        value="<?= htmlspecialchars($profile['full_name']) ?>">
+                                        value="<?= htmlspecialchars($profile['full_name']) ?>" required>
                                     <span class="error-text" id="full_name_error">Minimum 3 characters required</span>
                                 </div>
                                 <div class="col-md-6 mb-4" style="margin-bottom: 20px;">
                                     <label class="form-label">Business/Brand Name</label>
                                     <input type="text" name="business_name" id="business_name" class="form-control"
-                                        value="<?= htmlspecialchars($profile['business_name']) ?>">
+                                        value="<?= htmlspecialchars($profile['business_name']) ?>" required>
                                     <span class="error-text" id="business_name_error">Minimum 3 characters
                                         required</span>
                                 </div>
@@ -433,9 +433,9 @@
                             <div class="row">
                                 <div class="col-md-6 mb-4" style="margin-bottom: 20px;">
                                     <label class="form-label">Contact Phone</label>
-                                    <input type="text" name="phone_number" class="form-control"
+                                    <input type="tel" name="phone_number" class="form-control"
                                         value="<?= htmlspecialchars($profile['phone_number']) ?>"
-                                        placeholder="+1 (555) 000-0000">
+                                        placeholder="10 Digit Number" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');" required>
                                 </div>
                                 <div class="col-md-6 mb-4" style="margin-bottom: 20px;">
                                     <label class="form-label">Experience (Years)</label>
@@ -473,7 +473,7 @@
                                 <i class="fa-solid fa-magnifying-glass search-icon"></i>
                                 <input type="text" name="address" id="addressInput" class="form-control premium-search"
                                     placeholder="Enter your business address..."
-                                    value="<?= htmlspecialchars($profile['address']) ?>">
+                                    value="<?= htmlspecialchars($profile['address']) ?>" required>
                             </div>
 
                             <div class=" row mt-4" style="margin-top: 20px;">
@@ -717,14 +717,20 @@
             map.addListener('click', (e) => updateLocationFields(e.latLng.lat(), e.latLng.lng()));
             marker.addListener('dragend', () => {
                 const pos = marker.position;
-                updateLocationFields(pos.lat, pos.lng);
+                const lat = typeof pos.lat === 'function' ? pos.lat() : pos.lat;
+                const lng = typeof pos.lng === 'function' ? pos.lng() : pos.lng;
+                updateLocationFields(lat, lng);
             });
         }
 
         function updateLocationFields(lat, lng) {
+            lat = parseFloat(lat);
+            lng = parseFloat(lng);
             marker.position = { lat: lat, lng: lng };
-            document.getElementById('lat').value = lat.toFixed(8);
-            document.getElementById('lng').value = lng.toFixed(8);
+            if (!isNaN(lat) && !isNaN(lng)) {
+                document.getElementById('lat').value = lat.toFixed(8);
+                document.getElementById('lng').value = lng.toFixed(8);
+            }
         }
 
         $(document).ready(function () {
@@ -754,7 +760,7 @@
                 }
 
                 // URL validation for social media links (if provided)
-                const urlRegex = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
+                const urlRegex = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,10})([\/\w\.-]*)*(\?\S*)?(#\S*)?$/i;
 
                 const instagramInput = $('#instagram_link');
                 const instagram = instagramInput.val().trim();

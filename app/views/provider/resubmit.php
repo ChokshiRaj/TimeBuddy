@@ -33,8 +33,8 @@
             <a href="<?= BASE_URL ?>/auth/logout" class="btn btn-link" style="color: #64748b; font-weight: 600;"><i class="fa fa-sign-out-alt"></i> Logout</a>
         </div>
         <div class="card">
-            <h2>Application Feedback</h2>
-            <p class="text-muted">Your application was reviewed by our administration team. Please address the feedback below and resubmit.</p>
+            <h2>Resubmit Application </h2>
+            <p class="text-muted">Your application was reviewed by our administration team. Please update the details below and resubmit.</p>
             
             <div class="rejection-banner">
                 <h4><i class="fa fa-exclamation-circle"></i> Reason for Rejection</h4>
@@ -63,7 +63,7 @@
 
                 <div class="form-group">
                     <label>Contact Phone</label>
-                    <input type="text" name="phone_number" class="form-control" value="<?= htmlspecialchars($profile['phone_number']) ?>" required>
+                    <input type="tel" name="phone_number" class="form-control" value="<?= htmlspecialchars($profile['phone_number']) ?>" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');" required>
                 </div>
 
                 <div class="form-group">

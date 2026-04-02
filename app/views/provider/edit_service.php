@@ -34,15 +34,20 @@
 
         /* Validation Styling */
         .error-text {
-            color: #ec0400ff;
+            color: #ec0400; /* Standard red */
             font-size: 12px;
             margin-top: 5px;
             display: none;
         }
 
         .has-error .form-control {
-            border-color: #ff0400ff !important;
-            box-shadow: 0 0 0 3px rgba(236, 4, 0, 0.1) !important;
+            border: 2px solid #ff0400 !important;
+            box-shadow: 0 0 10px rgba(236, 4, 0, 0.2) !important;
+            border-radius: 4px;
+        }
+
+        .has-error .error-text {
+            display: block !important;
         }
     </style>
 </head>
@@ -58,16 +63,16 @@
                     <p class="text-center text-muted">Update your service details below.</p>
                     <hr>
 
-                    <form action="<?= BASE_URL ?>/provider/updateService" method="POST" enctype="multipart/form-data">
+                    <form action="<?= BASE_URL ?>/provider/updateService" method="POST" enctype="multipart/form-data" novalidate>
                         <input type="hidden" name="id" value="<?= $service['id'] ?>">
 
                         <div class="section-title">
                             <h4><i class="glyphicon glyphicon-tag"></i> Basic Information</h4>
                         </div>
                         <div class="form-group">
-                            <label>Service Name</label>
+                            <label>Service Name <span class="text-danger">*</span></label>
                             <input type="text" name="service_name" id="service_name" class="form-control"
-                                value="<?= htmlspecialchars($service['service_name']) ?>">
+                                value="<?= htmlspecialchars($service['service_name']) ?>" required minlength="3">
                             <span class="error-text" id="service_name_error">Service name must be at least 3 characters
                                 long.</span>
                         </div>
@@ -92,11 +97,11 @@
                                         value="<?= htmlspecialchars($category_name) ?>" readonly>
                                 </div>
                             </div>
-                            <div class="col-md-4">
+                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label>Duration (Minutes)</label>
+                                    <label>Duration (Minutes) <span class="text-danger">*</span></label>
                                     <input type="number" name="duration" id="duration" class="form-control"
-                                        value="<?= $service['duration'] ?>">
+                                        value="<?= $service['duration'] ?>" required min="1">
                                     <span class="error-text" id="duration_error">Duration must be a positive
                                         number.</span>
                                 </div>
@@ -109,24 +114,26 @@
                         <div class="row">
                             <div class="col-md-12">
                                 <div class="form-group">
-                                    <label>Service Price (<?= getSetting('currency') ?: '₹' ?>)</label>
+                                    <label>Service Price (<?= getSetting('currency') ?: '₹' ?>) <span class="text-danger">*</span></label>
                                     <input type="number" step="0.01" name="price" id="price" class="form-control"
-                                        value="<?= $service['price'] ?>" required>
+                                        value="<?= $service['price'] ?>" required min="0.01">
                                     <span class="error-text" id="price_error">Price must be greater than 0.</span>
                                 </div>
                             </div>
                         </div>
 
                         <div class="form-group">
-                            <label>Contact Number (For this Service)</label>
-                            <input type="text" name="contact_phone" class="form-control"
-                                value="<?= htmlspecialchars($service['contact_phone']) ?>">
+                            <label>Contact Number (For this Service) <span class="text-danger">*</span></label>
+                            <input type="text" name="contact_phone" id="contact_phone" class="form-control"
+                                value="<?= htmlspecialchars($service['contact_phone']) ?>" required>
+                            <span class="error-text" id="contact_phone_error">Contact number is required.</span>
                         </div>
 
                         <div class="form-group">
-                            <label>Clinic/Shop Address</label>
-                            <textarea name="location_address" class="form-control"
-                                rows="2"><?= htmlspecialchars($service['location_address']) ?></textarea>
+                            <label>Clinic/Shop Address <span class="text-danger">*</span></label>
+                            <textarea name="location_address" id="location_address" class="form-control"
+                                rows="2" required><?= htmlspecialchars($service['location_address']) ?></textarea>
+                            <span class="error-text" id="location_address_error">Address is required.</span>
                         </div>
 
                         <div class="section-title">
@@ -136,15 +143,17 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label>Buffer Time (Min)</label>
-                                    <input type="number" name="buffer_time" class="form-control"
-                                        value="<?= $service['buffer_time'] ?>">
+                                    <input type="number" name="buffer_time" id="buffer_time" class="form-control"
+                                        value="<?= $service['buffer_time'] ?>" min="0">
+                                    <span class="error-text" id="buffer_time_error">Buffer time cannot be negative.</span>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label>Max Attendees</label>
-                                    <input type="number" name="max_attendees" class="form-control"
-                                        value="<?= $service['max_attendees'] ?>">
+                                    <input type="number" name="max_attendees" id="max_attendees" class="form-control"
+                                        value="<?= $service['max_attendees'] ?>" min="1">
+                                    <span class="error-text" id="max_attendees_error">Max attendees must be at least 1.</span>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -162,9 +171,10 @@
                         </div>
 
                         <div class="form-group">
-                            <label>Description</label>
-                            <textarea name="description" class="form-control"
-                                rows="4"><?= htmlspecialchars($service['description']) ?></textarea>
+                            <label>Description <span class="text-danger">*</span></label>
+                            <textarea name="description" id="description" class="form-control"
+                                rows="4" required><?= htmlspecialchars($service['description']) ?></textarea>
+                            <span class="error-text" id="description_error">Description is required.</span>
                         </div>
 
                         <div class="row">
@@ -234,35 +244,30 @@
                 $('.form-group').removeClass('has-error');
                 $('.error-text').hide();
 
-                // Service Name validation
-                const serviceNameInput = $('#service_name');
-                const serviceName = serviceNameInput.val().trim();
-                if (serviceName.length < 3) {
-                    isValid = false;
-                    serviceNameInput.closest('.form-group').addClass('has-error');
-                    $('#service_name_error').show();
-                }
+                const validateField = (id, condition) => {
+                    const input = $('#' + id);
+                    if (!condition(input.val().trim())) {
+                        isValid = false;
+                        input.closest('.form-group').addClass('has-error');
+                        $('#' + id + '_error').show();
+                    }
+                };
 
-                // Duration validation
-                const durationInput = $('#duration');
-                const duration = durationInput.val();
-                if (!duration || parseInt(duration) <= 0) {
-                    isValid = false;
-                    durationInput.closest('.form-group').addClass('has-error');
-                    $('#duration_error').show();
-                }
-
-                // Price validation
-                const priceInput = $('#price');
-                const priceValue = parseFloat(priceInput.val());
-                if (!priceValue || priceValue <= 0) {
-                    isValid = false;
-                    priceInput.closest('.form-group').addClass('has-error');
-                    $('#price_error').show();
-                }
+                // Basic Validations
+                validateField('service_name', val => val.length >= 3);
+                validateField('duration', val => val && parseInt(val) > 0);
+                validateField('price', val => !isNaN(parseFloat(val)) && parseFloat(val) > 0);
+                validateField('contact_phone', val => val.length > 0);
+                validateField('location_address', val => val.length > 0);
+                validateField('description', val => val.length > 0);
+                
+                // Advanced Settings (No negative numbers)
+                validateField('buffer_time', val => val === "" || parseInt(val) >= 0);
+                validateField('max_attendees', val => val === "" || parseInt(val) >= 1);
 
                 if (!isValid) {
                     e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
                     return false;
                 }
             });

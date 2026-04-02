@@ -410,6 +410,56 @@
             white-space: pre-line;
         }
 
+        .document-view {
+            max-height: 500px;
+            overflow-y: auto;
+            background: #fcfcfc;
+            border: 1px solid #e2e8f0;
+            padding: 30px;
+            border-radius: 16px;
+            border-top: 5px solid var(--primary);
+        }
+
+        .legal-rendered-content {
+            font-family: 'Inter', sans-serif;
+            color: #444;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        /* Hide MS Word junk */
+        .legal-rendered-content [style*="mso-"], 
+        .legal-rendered-content o\:p,
+        .legal-rendered-content .MsoNormal {
+            font-family: inherit !important;
+            margin: inherit !important;
+        }
+
+        .legal-rendered-content h1, 
+        .legal-rendered-content h2, 
+        .legal-rendered-content h3 {
+            color: var(--text-main);
+            font-weight: 700;
+            margin-top: 25px;
+            margin-bottom: 12px;
+        }
+
+        .legal-rendered-content b, 
+        .legal-rendered-content strong {
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .legal-rendered-content p { margin-bottom: 15px; }
+
+        .legal-rendered-content ul, 
+        .legal-rendered-content ol {
+            padding-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        .legal-rendered-content li { margin-bottom: 8px; }
+
         .empty-state {
             text-align: center;
             padding: 40px;
@@ -861,9 +911,21 @@
                 <!-- Terms Tab -->
                 <div id="content-terms" class="tab-content">
                     <div class="card">
-                        <div class="card-title"><i class="fa fa-file-contract"></i> Custom Terms & Conditions</div>
-                        <div class="content-well">
-                            <?= !empty($settings['terms_conditions']) ? nl2br(htmlspecialchars($settings['terms_conditions'])) : 'This provider has not specified custom terms and conditions. Platform defaults apply.' ?>
+                        <div class="card-title">
+                            <i class="fa fa-file-contract" style="color: var(--primary);"></i> 
+                            Provider Specific Terms & Conditions
+                        </div>
+                        <div class="document-view">
+                            <?php if (!empty($settings['terms_conditions'])): ?>
+                                <div class="legal-rendered-content">
+                                    <?= htmlspecialchars_decode($settings['terms_conditions']) ?>
+                                </div>
+                            <?php else: ?>
+                                <div class="empty-state">
+                                    <i class="fa fa-info-circle"></i>
+                                    <p>This provider has not specified custom terms. The platform global terms apply by default.</p>
+                                </div>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
@@ -871,9 +933,21 @@
                 <!-- Privacy Tab -->
                 <div id="content-privacy" class="tab-content">
                     <div class="card">
-                        <div class="card-title"><i class="fa fa-user-shield"></i> Custom Privacy Policy</div>
-                        <div class="content-well">
-                            <?= !empty($settings['privacy_policy']) ? nl2br(htmlspecialchars($settings['privacy_policy'])) : 'This provider has not specified a custom privacy policy.' ?>
+                        <div class="card-title">
+                            <i class="fa fa-user-shield" style="color: var(--primary);"></i> 
+                            Custom Privacy Policy
+                        </div>
+                        <div class="document-view">
+                            <?php if (!empty($settings['privacy_policy'])): ?>
+                                <div class="legal-rendered-content">
+                                    <?= htmlspecialchars_decode($settings['privacy_policy']) ?>
+                                </div>
+                            <?php else: ?>
+                                <div class="empty-state">
+                                    <i class="fa fa-info-circle"></i>
+                                    <p>No custom privacy policy specified by this provider.</p>
+                                </div>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>

@@ -223,14 +223,18 @@
             <div class="col-md-4">
                 <div class="profile-sidebar">
                     <div class="avatar-circle" style="overflow: hidden; padding: 0;">
+                        <?php 
+                        $displayFullName = trim(($profile['first_name'] ?? '') . ' ' . ($profile['last_name'] ?? ''));
+                        if (empty($displayFullName)) $displayFullName = $profile['full_name'];
+                        ?>
                         <?php if (!empty($profile['avatar'])): ?>
                             <img src="<?= BASE_URL . '/' . $profile['avatar'] ?>" alt="Profile"
                                 style="width: 100%; height: 100%; object-fit: cover;">
                         <?php else: ?>
-                            <?= strtoupper(substr($profile['full_name'], 0, 1)) ?>
+                            <?= strtoupper(substr($displayFullName, 0, 1)) ?>
                         <?php endif; ?>
                     </div>
-                    <h3><?= htmlspecialchars($profile['full_name']) ?></h3>
+                    <h3><?= htmlspecialchars($displayFullName) ?></h3>
                     <span class="email-label"><?= htmlspecialchars($profile['email']) ?></span>
 
                     <div class="stat-box">
@@ -285,11 +289,7 @@
                         <div class="form-section-title">Personal Info</div>
 
                         <div class="row">
-                            <div class="col-md-12" style="margin-bottom: 20px;">
-                                <label class="form-label">Full Name</label>
-                                <input type="text" class="form-input" name="full_name"
-                                    value="<?= htmlspecialchars($profile['full_name']) ?>" required>
-                            </div>
+                            
                             <div class="col-md-6" style="margin-bottom: 20px;">
                                 <label class="form-label">First Name</label>
                                 <input type="text" class="form-input" name="first_name"
@@ -305,9 +305,9 @@
                         <div class="row">
                             <div class="col-md-6" style="margin-bottom: 20px;">
                                 <label class="form-label">Mobile Number</label>
-                                <input type="text" class="form-input" name="mobile_number"
+                                <input type="tel" class="form-input" name="mobile_number"
                                     value="<?= htmlspecialchars($profile['mobile_number'] ?? '') ?>"
-                                    placeholder="+1 234 567 890">
+                                    placeholder="10 Digit Number" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
                             </div>
                             <div class="col-md-3" style="margin-bottom: 20px;">
                                 <label class="form-label">Age</label>

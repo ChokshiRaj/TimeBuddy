@@ -142,7 +142,7 @@ class BookingController extends Controller
         $stats = $reviewModel->getProviderStats($service['provider_id']);
 
         // Fetch Real Next Available Slots
-        $available_slots = $this->getNextAvailableSlots($id, $service['provider_id'], $service['duration'], 2);
+        $available_slots = $this->getNextAvailableSlots($id, $service['provider_id'], $service['duration'], $service['buffer_time'] ?? 0, 2);
 
         $this->view('booking/service', [
             'service' => $service,
@@ -158,7 +158,7 @@ class BookingController extends Controller
     /**
      * Calculate Real-time Next Available Slots
      */
-    private function getNextAvailableSlots($serviceId, $providerId, $duration, $limit = 2)
+    private function getNextAvailableSlots($serviceId, $providerId, $duration, $buffer = 0, $limit = 2)
     {
         $slots = [];
         $today = date('Y-m-d');
@@ -229,15 +229,16 @@ class BookingController extends Controller
                 $current = strtotime(date('H:00:00', $current + 3600));
 
             $endTime = strtotime($end);
-
             while ($current + ($duration * 60) <= $endTime) {
                 $slotStart = date('H:i:s', $current);
                 $slotEnd = date('H:i:s', $current + ($duration * 60));
+                $slotEndWithBuffer = date('H:i:s', $current + (($duration + $buffer) * 60));
+
 
                 $conflicts = false;
                 // Conflict with Appointments
                 foreach ($appointments as $app) {
-                    if ($slotStart < $app['end_time'] && $slotEnd > $app['start_time']) {
+                    if ($slotStart < $app['end_time'] && $slotEndWithBuffer > $app['start_time']) {
                         $conflicts = true;
                         break;
                     }
@@ -245,7 +246,7 @@ class BookingController extends Controller
 
                 // Conflict with Provider Breaks
                 if (!$conflicts && $schedule['break_start'] && $schedule['break_end']) {
-                    if ($slotStart < $schedule['break_end'] && $slotEnd > $schedule['break_start']) {
+                    if ($slotStart < $schedule['break_end'] && $slotEndWithBuffer > $schedule['break_start']) {
                         $conflicts = true;
                     }
                 }
@@ -262,7 +263,7 @@ class BookingController extends Controller
                         return $slots;
                 }
 
-                $current += 30 * 60; // Step by 30 mins
+                $current += 15 * 60; // Step by 15 mins for consistent granularity
             }
         }
 
@@ -396,7 +397,7 @@ class BookingController extends Controller
             exit();
         }
 
-        $stmt = $this->db->prepare("SELECT provider_id, duration, buffer_time FROM services WHERE id = ?");
+        $stmt = $this->db->prepare("SELECT provider_id, duration, buffer_time, max_attendees FROM services WHERE id = ?");
         $stmt->execute([$serviceId]);
         $service = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -405,8 +406,10 @@ class BookingController extends Controller
             exit();
         }
 
-        $total_duration = (int) $service['duration'] + (int) $service['buffer_time'];
-        $slots = $this->calculateSlots($serviceId, $service['provider_id'], $date, $total_duration, $excludeAppId);
+        $maxAttendees = (int) ($service['max_attendees'] ?? 1);
+        $duration = (int) $service['duration'];
+        $buffer = (int) $service['buffer_time'] ?? 0;
+        $slots = $this->calculateSlots($serviceId, $service['provider_id'], $date, $duration, $maxAttendees, $excludeAppId, $buffer);
 
 
         header('Content-Type: application/json');
@@ -414,7 +417,7 @@ class BookingController extends Controller
         exit();
     }
 
-    private function calculateSlots($serviceId, $providerId, $date, $duration, $excludeAppId = null)
+    private function calculateSlots($serviceId, $providerId, $date, $duration, $maxAt, $excludeAppId = null, $buffer = 0)
     {
         $slots = [];
         $dayName = strtolower(date('l', strtotime($date)));
@@ -431,6 +434,14 @@ class BookingController extends Controller
         $maxDate = date('Y-m-d', strtotime("+$bookingWindow days"));
         if ($date > $maxDate) {
             return [];
+        }
+
+        // Fetch current appointment details if rescheduling to hide it from availability
+        $reschedulingApp = null;
+        if ($excludeAppId) {
+            $stmtRes = $this->db->prepare("SELECT appointment_date, start_time FROM appointments WHERE id = ?");
+            $stmtRes->execute([$excludeAppId]);
+            $reschedulingApp = $stmtRes->fetch(PDO::FETCH_ASSOC);
         }
 
         // 1. Get Schedule
@@ -450,10 +461,15 @@ class BookingController extends Controller
             return [];
 
         $start = ($special && $special['start_time']) ? $special['start_time'] : $schedule['start_time'];
-        $end = ($special && $special['end_time']) ? $special['end_time'] : $schedule['end_time'];
+        $end   = ($special && $special['end_time'])   ? $special['end_time']   : $schedule['end_time'];
+
+        // Guard: if provider hasn't saved their hours yet for this day, return no slots
+        if (empty($start) || empty($end)) {
+            return [];
+        }
 
         // 3. Get existing bookings
-        $sql = "SELECT id, start_time, end_time FROM appointments 
+        $sql = "SELECT id, service_id, start_time, end_time FROM appointments 
                 WHERE provider_id = :pid AND appointment_date = :date 
                 AND (status IN ('confirmed', 'pending') 
                     OR (status = 'pending_payment' AND created_at > DATE_SUB(NOW(), INTERVAL 5 MINUTE)))";
@@ -502,17 +518,39 @@ class BookingController extends Controller
 
         while ($current + ($duration * 60) <= $endTime) {
             $slotStart = date('H:i:s', $current);
+            
+            // HIDE your current slot if rescheduling
+            if ($reschedulingApp && $date == $reschedulingApp['appointment_date'] && $slotStart == $reschedulingApp['start_time']) {
+                $current += 15 * 60; // Advance time but skip this slot
+                continue;
+            }
+
+            // End for conflict check includes buffer
+            $slotEndWithBuffer = date('H:i:s', $current + (($duration + $buffer) * 60));
+            // Actual service end for the slot
             $slotEnd = date('H:i:s', $current + ($duration * 60));
 
             $conflicts = false;
+            $attendeeCount = 0;
+            $otherServiceConflict = false;
+
             foreach ($appointments as $app) {
-                if ($slotStart < $app['end_time'] && $slotEnd > $app['start_time']) {
-                    $conflicts = true;
-                    break;
+                if ($slotStart < $app['end_time'] && $slotEndWithBuffer > $app['start_time']) {
+                    if ((int)$app['service_id'] === (int)$serviceId) {
+                        $attendeeCount++;
+                    } else {
+                        $otherServiceConflict = true;
+                        break;
+                    }
                 }
             }
 
+            if ($otherServiceConflict || $attendeeCount >= $maxAt) {
+                $conflicts = true;
+            }
+
             if (!$conflicts && $schedule['break_start'] && $schedule['break_end']) {
+                // Use actual service end (not buffer) against break — buffer is cleanup time, not customer time
                 if ($slotStart < $schedule['break_end'] && $slotEnd > $schedule['break_start']) {
                     $conflicts = true;
                 }
@@ -525,7 +563,7 @@ class BookingController extends Controller
                 ];
             }
 
-            $current += $duration * 60; // Increment based on service duration
+            $current += 15 * 60; // Step by 15 mins for better flexibility
         }
 
         return $slots;
@@ -559,7 +597,14 @@ class BookingController extends Controller
         $rescheduleId = $_POST['reschedule_id'] ?? null;
 
         // Capture and update Customer details from form
-        $customerName = $_POST['customer_name'] ?? '';
+        $customerFirstName = $_POST['first_name'] ?? '';
+        $customerLastName = $_POST['last_name'] ?? '';
+        $customerName = trim($customerFirstName . ' ' . $customerLastName);
+        
+        // Fallback for older forms that might still use customer_name
+        if (empty($customerName) && !empty($_POST['customer_name'])) {
+            $customerName = $_POST['customer_name'];
+        }
         $customerPhone = $_POST['customer_phone'] ?? '';
         $customerAge = $_POST['customer_age'] ?? null;
         $customerGender = $_POST['customer_gender'] ?? '';
@@ -576,19 +621,27 @@ class BookingController extends Controller
         $stmt->execute([$customerName, $customerId]);
         $_SESSION['full_name'] = $customerName; // Update session too
 
-        $stmt = $this->db->prepare("UPDATE customer_profiles SET mobile_number = ?, age = ?, gender = ?, address = ?, city = ?, pincode = ? WHERE user_id = ?");
-        $stmt->execute([$customerPhone, $customerAge, $customerGender, $customerAddress, $customerCity, $customerPincode, $customerId]);
+        $stmt = $this->db->prepare("UPDATE customer_profiles SET first_name = ?, last_name = ?, mobile_number = ?, age = ?, gender = ?, address = ?, city = ?, pincode = ? WHERE user_id = ?");
+        $stmt->execute([$customerFirstName, $customerLastName, $customerPhone, $customerAge, $customerGender, $customerAddress, $customerCity, $customerPincode, $customerId]);
+
+        // VALIDATION: Address required for Home Service (Mode 2)
+        if ($selectedModeId == 2 && empty($customerAddress)) {
+            header('Location: ' . BASE_URL . '/booking/schedule/' . $serviceId . '?error=address_required' . ($rescheduleId ? '&reschedule=' . $rescheduleId : ''));
+            exit();
+        }
 
         // Get service details including buffer and provider settings
         $stmt = $this->db->prepare("
-            SELECT s.provider_id, s.duration, s.buffer_time as service_buffer, s.service_name, s.price,
-                   p.business_name, u.full_name as provider_name,
+             SELECT s.provider_id, s.duration, s.buffer_time as service_buffer, s.service_name, s.price, s.max_attendees,
+                    p.business_name, p.address as business_address, u.full_name as provider_name,
+                    sm.name as mode_name,
                    ps.auto_confirm,
                    apo.type as advance_type, apo.value as advance_value
             FROM services s 
             JOIN provider_profiles p ON s.provider_id = p.user_id 
             JOIN users u ON s.provider_id = u.id 
             LEFT JOIN provider_settings ps ON s.provider_id = ps.provider_id
+            LEFT JOIN service_modes sm     ON s.service_mode_id = sm.id
             LEFT JOIN advance_payment_options apo ON ps.advance_payment_option_id = apo.id
             WHERE s.id = ?
         ");
@@ -601,8 +654,8 @@ class BookingController extends Controller
         $autoConfirm = (bool) ($service['auto_confirm'] ?? true);
         $initialStatus = $autoConfirm ? 'confirmed' : 'pending';
 
-        // Check if advance payment is required
-        if (!empty($service['advance_type']) && $service['advance_value'] > 0) {
+        // Check if advance payment is required (ONLY for new bookings)
+        if (!$rescheduleId && !empty($service['advance_type']) && $service['advance_value'] > 0) {
             $initialStatus = 'pending_payment';
         }
 
@@ -623,7 +676,7 @@ class BookingController extends Controller
         }
 
         // Final conflict check (Including slots that are locked/pending payment for others)
-        $sqlConflict = "SELECT id FROM appointments 
+        $sqlConflict = "SELECT id, service_id FROM appointments 
                         WHERE provider_id = ? AND appointment_date = ? 
                         AND (status IN ('confirmed', 'pending') 
                              OR (status = 'pending_payment' AND created_at > DATE_SUB(NOW(), INTERVAL 5 MINUTE))) 
@@ -637,8 +690,22 @@ class BookingController extends Controller
             $paramsConflict[] = $rescheduleId;
         }
         $stmt->execute($paramsConflict);
+        $conflictingApps = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        if ($stmt->fetch()) {
+        $attendeeCount = 0;
+        $finalConflict = false;
+        $maxAt = (int) ($service['max_attendees'] ?? 1);
+
+        foreach ($conflictingApps as $app) {
+            if ((int)$app['service_id'] === (int)$serviceId) {
+                $attendeeCount++;
+            } else {
+                $finalConflict = true;
+                break;
+            }
+        }
+
+        if ($finalConflict || $attendeeCount >= $maxAt) {
             header('Location: ' . BASE_URL . '/booking/schedule/' . $serviceId . '?error=slot_taken' . ($rescheduleId ? '&reschedule=' . $rescheduleId : ''));
             exit();
         }
@@ -658,16 +725,25 @@ class BookingController extends Controller
         $remainingAmount = $totalAmount - $advancePaid;
 
         if ($rescheduleId) {
-            // Check if already rescheduled once
-            $stmtCount = $this->db->prepare("SELECT reschedule_count FROM appointments WHERE id = ? AND customer_id = ?");
+            // Check if already rescheduled once and fetch original financials
+            $stmtCount = $this->db->prepare("SELECT total_amount, advance_paid, remaining_amount, reschedule_count FROM appointments WHERE id = ? AND customer_id = ?");
             $stmtCount->execute([$rescheduleId, $customerId]);
-            $currentCount = (int) $stmtCount->fetchColumn();
+            $oldApp = $stmtCount->fetch(PDO::FETCH_ASSOC);
 
-            if ($currentCount >= 1) {
+            if (!$oldApp) {
+                die("Original appointment not found.");
+            }
+
+            if ($oldApp['reschedule_count'] >= 1) {
                 $_SESSION['error'] = "This appointment has already been rescheduled once and cannot be rescheduled again.";
                 header('Location: ' . BASE_URL . '/customer/bookings');
                 exit();
             }
+
+            // LOCK the price/advance to the original values to avoid surprises if provider updated service price
+            $totalAmount = (float) $oldApp['total_amount'];
+            $advancePaid = (float) $oldApp['advance_paid'];
+            $remainingAmount = (float) $oldApp['remaining_amount'];
 
             // Update existing and increment reschedule_count
             $stmt = $this->db->prepare("UPDATE appointments SET appointment_date = ?, start_time = ?, end_time = ?, client_note = ?, status = ?, selected_mode_id = ?, service_address = ?, total_amount = ?, advance_paid = ?, remaining_amount = ?, reschedule_count = reschedule_count + 1 WHERE id = ? AND customer_id = ?");
@@ -680,8 +756,8 @@ class BookingController extends Controller
             $executed = $stmt->execute([$customerId, $service['provider_id'], $serviceId, $date, $time, $endTime, $initialStatus, $note, $selectedModeId, $serviceAddressForAppointment, $totalAmount, $advancePaid, $remainingAmount]);
             $appointmentId = $this->db->lastInsertId();
 
-            // Log Payment Record if advance is required
-            if ($advancePaid > 0) {
+            // Log Payment Record if advance is required (ONLY for new bookings)
+            if (!$rescheduleId && $advancePaid > 0) {
                 $stmtPay = $this->db->prepare("INSERT INTO payments (appointment_id, customer_id, provider_id, amount, payment_type, status) VALUES (?, ?, ?, ?, 'advance', 'pending')");
                 $stmtPay->execute([$appointmentId, $customerId, $service['provider_id'], $advancePaid]);
             }
@@ -739,6 +815,8 @@ class BookingController extends Controller
                         'name' => $customerName,
                         'full_name' => $customerName,
                         'service_name' => $service['service_name'],
+                        'service_mode' => $service['mode_name'],
+                        'address' => ($selectedModeId == 2) ? $customerAddress : $service['business_address'],
                         'date' => date('d M, Y', strtotime($date)),
                         'time' => date('h:i A', strtotime($time)),
                         'business_name' => $service['business_name'],

@@ -10,6 +10,12 @@ class ReminderEngine
     {
         $database = new Database();
         $this->db = $database->getConnection();
+        
+        // Sync Timezone
+        require_once __DIR__ . '/../../helpers.php';
+        $tz = getSetting('timezone') ?: 'Asia/Kolkata';
+        date_default_timezone_set($tz);
+
         require_once __DIR__ . '/MailService.php';
         require_once __DIR__ . '/../models/Notification.php';
         $this->mailer = new MailService();
@@ -26,8 +32,7 @@ class ReminderEngine
     private function process24hReminders()
     {
         // 24 Hour Reminder:
-        // - Appointment is in exactly 24 hours (with 1 hour buffer for cron window)
-        // - Booked more than 30 hours ago (Cooldown Rule)
+        // - Appointment is in less than 24 hours
         // - Not already sent
         $sql = "SELECT a.*, u.full_name as customer_name, u.email as customer_email,
                        p.business_name, p.address as business_address, s.service_name
@@ -38,8 +43,7 @@ class ReminderEngine
                 WHERE a.status = 'confirmed'
                   AND a.remind_24h_sent = 0
                   AND TIMESTAMP(a.appointment_date, a.start_time) <= DATE_ADD(NOW(), INTERVAL 24 HOUR)
-                  AND TIMESTAMP(a.appointment_date, a.start_time) > DATE_ADD(NOW(), INTERVAL 23 HOUR)
-                  AND a.created_at <= DATE_SUB(NOW(), INTERVAL 30 HOUR)";
+                  AND TIMESTAMP(a.appointment_date, a.start_time) > NOW()";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute();
@@ -63,7 +67,6 @@ class ReminderEngine
     {
         // 6 Hour Reminder:
         // - Appointment is in 6 hours
-        // - Booked more than 8 hours ago (Cooldown Rule)
         // - Not already sent
         $sql = "SELECT a.*, u.full_name as customer_name, u.email as customer_email,
                        p.business_name, p.address as business_address, s.service_name
@@ -74,8 +77,7 @@ class ReminderEngine
                 WHERE a.status = 'confirmed'
                   AND a.remind_6h_sent = 0
                   AND TIMESTAMP(a.appointment_date, a.start_time) <= DATE_ADD(NOW(), INTERVAL 6 HOUR)
-                  AND TIMESTAMP(a.appointment_date, a.start_time) > DATE_ADD(NOW(), INTERVAL 5 HOUR)
-                  AND a.created_at <= DATE_SUB(NOW(), INTERVAL 8 HOUR)";
+                  AND TIMESTAMP(a.appointment_date, a.start_time) > NOW()";
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute();
@@ -98,9 +100,8 @@ class ReminderEngine
     private function process30mReminders()
     {
         // 30 Minute Reminder:
-        // - Appointment is in 30-45 minutes
+        // - Appointment is in less than 45 minutes
         // - Not already sent
-        // - NO COOLDOWN for 30m reminder (always useful)
         $sql = "SELECT a.*, u.full_name as customer_name, u.email as customer_email,
                        p.business_name, p.address as business_address, s.service_name
                 FROM appointments a

@@ -181,7 +181,7 @@ ORDER BY s.created_at DESC";
                 JOIN provider_profiles p ON s.provider_id = p.user_id
                 JOIN users u ON s.provider_id = u.id
                 WHERE s.is_featured = 1 AND s.status = 'active' AND u.status = 'active'
-                ORDER BY avg_rating DESC
+                ORDER BY avg_rating DESC, total_reviews DESC
                 LIMIT :limit";
 
         $stmt = $this->db->prepare($sql);
@@ -292,8 +292,8 @@ ORDER BY s.created_at DESC";
                 break;
             case 'popularity':
             default:
-                // Primary sort: Most reviewed first, then highest rated
-                $sql .= " ORDER BY total_reviews DESC, avg_rating DESC, s.created_at DESC";
+                // Primary sort: Highest rated first, then most reviewed
+                $sql .= " ORDER BY avg_rating DESC, total_reviews DESC, s.created_at DESC";
         }
 
         if ($limit !== null && $offset !== null) {

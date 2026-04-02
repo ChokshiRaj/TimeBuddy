@@ -429,8 +429,9 @@
 
         .review-img {
             width: 100%;
-            height: 200px;
+            height: 350px;
             object-fit: cover;
+            object-position: center;
         }
 
         .review-body {
@@ -735,6 +736,12 @@
             <div class="brand-logo">
                 <div class="logo-box">T</div>
                 <span>TimeBuddy</span>
+                <?php if (!empty($reschedule_id)): ?>
+                    <span class="reschedule-badge"
+                        style="font-size: 10px; background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 100px; margin-left: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 5px;">
+                        <i class="fa fa-calendar-check-o"></i> Rescheduling Appointment
+                    </span>
+                <?php endif; ?>
             </div>
             <div class="close-wizard" onclick="location.href='<?= BASE_URL ?>/booking/service/<?= $service['id'] ?>'">
                 Close
@@ -878,33 +885,51 @@
                             <input type="hidden" name="selected_mode_id" value="1">
                         <?php endif; ?>
 
-                        <div class="input-group-custom">
-                            <label>Full Name</label>
-                            <div class="input-with-icon">
-                                <input type="text" name="customer_name" id="c_name" class="wizard-input"
-                                    placeholder="John Doe"
-                                    value="<?= htmlspecialchars($customer['full_name'] ?? '') ?>" style="padding-left: 15px;">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="input-group-custom">
+                                    <label>First Name <span style="color: #ef4444;">*</span></label>
+                                    <div class="input-with-icon">
+                                        <i class="fa fa-user"></i>
+                                        <input type="text" name="first_name" id="c_first_name" class="wizard-input"
+                                            placeholder="John"
+                                            value="<?= htmlspecialchars($customer['first_name'] ?? '') ?>">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-group-custom">
+                                    <label>Last Name <span style="color: #ef4444;">*</span></label>
+                                    <div class="input-with-icon">
+                                        <i class="fa fa-user-o"></i>
+                                        <input type="text" name="last_name" id="c_last_name" class="wizard-input"
+                                            placeholder="Doe"
+                                            value="<?= htmlspecialchars($customer['last_name'] ?? '') ?>">
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="input-group-custom">
-                                    <label>Email Address</label>
+                                    <label>Email Address <span style="color: #ef4444;">*</span></label>
                                     <div class="input-with-icon">
+                                        <i class="fa fa-envelope-o"></i>
                                         <input type="email" id="c_email" class="wizard-input"
                                             value="<?= htmlspecialchars($customer['email']) ?>" readonly
-                                            style="background: #f8fafc; padding-left: 15px;">
+                                            style="background: #f8fafc;">
                                     </div>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-group-custom">
-                                    <label>Phone Number</label>
+                                    <label>Phone Number <span style="color: #ef4444;">*</span></label>
                                     <div class="input-with-icon">
+                                        <i class="fa fa-phone"></i>
                                         <input type="tel" name="customer_phone" id="c_phone" class="wizard-input"
-                                            placeholder="+1 (555) 000-0000"
-                                            value="<?= htmlspecialchars($customer['mobile_number'] ?? '') ?>" style="padding-left: 15px;">
+                                            placeholder="10 Digit Number"
+                                            value="<?= htmlspecialchars($customer['mobile_number'] ?? '') ?>" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
                                     </div>
                                 </div>
                             </div>
@@ -912,18 +937,20 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="input-group-custom">
-                                    <label>Age</label>
+                                    <label>Age <span style="color: #ef4444;">*</span></label>
                                     <div class="input-with-icon">
+                                        <i class="fa fa-birthday-cake"></i>
                                         <input type="number" name="customer_age" id="c_age" class="wizard-input"
-                                            placeholder="Years" value="<?= htmlspecialchars($customer['age'] ?? '') ?>" style="padding-left: 15px;">
+                                            placeholder="Years" value="<?= htmlspecialchars($customer['age'] ?? '') ?>">
                                     </div>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-group-custom">
-                                    <label>Gender</label>
+                                    <label>Gender <span style="color: #ef4444;">*</span></label>
                                     <div class="input-with-icon">
-                                        <select name="customer_gender" id="c_gender" class="wizard-input" style="padding-left: 15px;">
+                                        <i class="fa fa-venus-mars"></i>
+                                        <select name="customer_gender" id="c_gender" class="wizard-input">
                                             <option value="">Select Gender</option>
                                             <option value="male" <?= ($customer['gender'] ?? '') == 'male' ? 'selected' : '' ?>>Male</option>
                                             <option value="female" <?= ($customer['gender'] ?? '') == 'female' ? 'selected' : '' ?>>Female</option>
@@ -937,9 +964,10 @@
                         <div class="input-group-custom">
                             <label>Full Address</label>
                             <div class="input-with-icon">
+                                <i class="fa fa-map-marker"></i>
                                 <input type="text" name="customer_address" id="c_address" class="wizard-input"
                                     placeholder="Street, Apartment, Locality"
-                                    value="<?= htmlspecialchars($customer['address'] ?? '') ?>" style="padding-left: 15px;">
+                                    value="<?= htmlspecialchars($customer['address'] ?? '') ?>">
                             </div>
                         </div>
 
@@ -948,9 +976,10 @@
                                 <div class="input-group-custom">
                                     <label>City</label>
                                     <div class="input-with-icon">
+                                        <i class="fa fa-building-o"></i>
                                         <input type="text" name="customer_city" id="c_city" class="wizard-input"
                                             placeholder="Your City"
-                                            value="<?= htmlspecialchars($customer['city'] ?? '') ?>" style="padding-left: 15px;">
+                                            value="<?= htmlspecialchars($customer['city'] ?? '') ?>">
                                     </div>
                                 </div>
                             </div>
@@ -958,9 +987,10 @@
                                 <div class="input-group-custom">
                                     <label>Pincode</label>
                                     <div class="input-with-icon">
+                                        <i class="fa fa-map-pin"></i>
                                         <input type="text" name="customer_pincode" id="c_pincode" class="wizard-input"
                                             placeholder="6 Digits"
-                                            value="<?= htmlspecialchars($customer['pincode'] ?? '') ?>" style="padding-left: 15px;">
+                                            value="<?= htmlspecialchars($customer['pincode'] ?? '') ?>">
                                     </div>
                                 </div>
                             </div>
@@ -968,9 +998,11 @@
 
                         <div class="input-group-custom">
                             <label>Special Notes or Requirements</label>
-                            <textarea name="client_note" class="wizard-input" rows="3"
-                                placeholder="Is there anything else we should know before your appointment?"
-                                style="padding-left: 15px;"><?= htmlspecialchars($appointment['client_note'] ?? '') ?></textarea>
+                            <div class="input-with-icon">
+                                <i class="fa fa-commenting-o" style="top: 20px; transform: none;"></i>
+                                <textarea name="client_note" class="wizard-input" rows="3"
+                                    placeholder="Is there anything else we should know before your appointment?"><?= htmlspecialchars($appointment['client_note'] ?? '') ?></textarea>
+                            </div>
                         </div>
 
                         <!-- Legal Section Checkboxes -->
@@ -1048,41 +1080,43 @@
                                         <span class="d-val" id="final-start">--</span>
                                     </div>
                                 </div>
-                                <div class="detail-item-confirm"
-                                    style="grid-column: span 2; background: #f0fdf4; border: 1px solid #dcfce7;">
-                                    <div style="flex-grow: 1;">
-                                        <span class="d-label" style="color: #15803d;">Payment Summary</span>
-                                        <div
-                                            style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px;">
-                                            <div>
-                                                <span class="d-val" style="font-size: 16px;">Total:
-                                                    <?= getSetting('currency') ?><?= number_format($service['price'], 2) ?></span>
-                                            </div>
-                                            <?php if (!empty($service['advance_type']) && $service['advance_value'] > 0):
-                                                $adv = ($service['advance_type'] == 'fixed') ? (float) $service['advance_value'] : ((float) $service['price'] * (float) $service['advance_value'] / 100);
-                                                $rem = (float) $service['price'] - $adv;
-                                                ?>
-                                                <div style="text-align: right;">
-                                                    <div style="font-size: 12px; font-weight: 700; color: #15803d;">Advance:
-                                                        <?= getSetting('currency') ?>     <?= number_format($adv, 2) ?>
-                                                    </div>
-                                                    <div style="font-size: 11px; font-weight: 600; color: #64748b;">
-                                                        Remaining:
-                                                        <?= getSetting('currency') ?>    <?= number_format($rem, 2) ?>
-                                                    </div>
+                                <?php if (!$reschedule_id): ?>
+                                    <div class="detail-item-confirm"
+                                        style="grid-column: span 2; background: #f0fdf4; border: 1px solid #dcfce7;">
+                                        <div style="flex-grow: 1;">
+                                            <span class="d-label" style="color: #15803d;">Payment Summary</span>
+                                            <div
+                                                style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px;">
+                                                <div>
+                                                    <span class="d-val" style="font-size: 16px;">Total:
+                                                        <?= getSetting('currency') ?><?= number_format($service['price'], 2) ?></span>
                                                 </div>
-                                            <?php endif; ?>
+                                                <?php if (!empty($service['advance_type']) && $service['advance_value'] > 0):
+                                                    $adv = ($service['advance_type'] == 'fixed') ? (float) $service['advance_value'] : ((float) $service['price'] * (float) $service['advance_value'] / 100);
+                                                    $rem = (float) $service['price'] - $adv;
+                                                    ?>
+                                                    <div style="text-align: right;">
+                                                        <div style="font-size: 12px; font-weight: 700; color: #15803d;">Advance:
+                                                            <?= getSetting('currency') ?>     <?= number_format($adv, 2) ?>
+                                                        </div>
+                                                        <div style="font-size: 11px; font-weight: 600; color: #64748b;">
+                                                            Remaining:
+                                                            <?= getSetting('currency') ?>    <?= number_format($rem, 2) ?>
+                                                        </div>
+                                                    </div>
+                                                <?php endif; ?>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
+                                <?php endif; ?>
                                 <div class="detail-item-confirm" style="grid-column: span 2; background: #fff; border: 1px dashed var(--border-color);">
                                     <div style="flex-grow: 1; display: flex; justify-content: space-between; align-items: center;">
                                         <div>
                                             <span class="d-label">Cancellation Policy</span>
                                             <span class="d-val" style="text-transform: capitalize;"><?= htmlspecialchars($service['refund_policy'] ?: 'standard') ?> Policy</span>
-                                        </div>
-                                        <div class="policy-tag-badge" onclick="showRefundPolicy('<?= htmlspecialchars($service['refund_policy'] ?: 'standard') ?>')" style="font-weight: 700; color: var(--primary-blue); cursor: pointer;">
-                                            View Rules
+                                            <div style="font-size: 11px; color: #10b981; font-weight: 700; margin-top: 2px;">
+                                                <i class="fa fa-clock-o"></i> 30-Min Grace Period Included
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -1156,11 +1190,11 @@
     <div id="legalModal" class="legal-modal"
         style="display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px);">
         <div class="legal-modal-content"
-            style="background: #fff; margin: 10% auto; padding: 35px; border-radius: 20px; width: 90%; max-width: 600px; max-height: 70vh; overflow-y: auto; position: relative;">
+            style="background: #fff; margin: 8vh auto; padding: 25px 30px; border-radius: 4px; width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.2);">
             <h2 id="legalTitle" style="margin-bottom: 20px; font-weight: 800; font-size: 22px;"></h2>
-            <div id="legalBody" style="color: #4b5563; line-height: 1.6; white-space: pre-wrap; font-size: 14px;"></div>
+            <div id="legalBody" style="color: #4b5563; line-height: 1.7; white-space: pre-line; font-size: 14px; text-align: left;"></div>
             <button onclick="closeLegal()" class="btn-wizard btn-next-wizard"
-                style="margin-top: 30px; width: 100%; justify-content: center;">Close</button>
+                style="margin-top: 20px; width: 100%; justify-content: center;">Close</button>
         </div>
     </div>
 
@@ -1200,7 +1234,8 @@
 
         // Customer Data for Auto-fill
         const profileData = <?= json_encode([
-            'name' => $customer['full_name'] ?? '',
+            'firstName' => $customer['first_name'] ?? '',
+            'lastName' => $customer['last_name'] ?? '',
             'phone' => $customer['mobile_number'] ?? '',
             'age' => $customer['age'] ?? '',
             'gender' => $customer['gender'] ?? '',
@@ -1215,7 +1250,8 @@
             $('#fetchProfileBtn').click(function () {
                 $(this).html('Fetching...');
                 setTimeout(() => {
-                    $('#c_name').val(profileData.name);
+                    $('#c_first_name').val(profileData.firstName || '');
+                    $('#c_last_name').val(profileData.lastName || '');
                     $('#c_phone').val(profileData.phone);
                     $('#c_age').val(profileData.age);
                     $('#c_gender').val(profileData.gender);
@@ -1262,7 +1298,7 @@
 
             function validateStep2() {
                 let isValid = true;
-                const requiredFields = ['c_name', 'c_phone', 'c_age', 'c_gender', 'c_address', 'c_city', 'c_pincode'];
+                const requiredFields = ['c_first_name', 'c_last_name', 'c_phone', 'c_age', 'c_gender', 'c_address', 'c_city', 'c_pincode'];
 
                 $('.wizard-input').removeClass('error');
                 $('#stepError').hide();
@@ -1342,7 +1378,7 @@
                         const timeVal = $('.time-slot.active').text() || "--";
 
                         $('#final-start').text(`${prettyDate}, ${timeVal}`);
-                        $('#final-cust-name').text($('#c_name').val() || "--");
+                        $('#final-cust-name').text(`${$('#c_first_name').val()} ${$('#c_last_name').val()}` || "--");
                         $('#final-cust-phone').text($('#c_phone').val() || "--");
                         $('#final-cust-meta').text(`${$('#c_gender').val() || "N/A"} / ${$('#c_age').val() || "--"} years`);
 
@@ -1381,8 +1417,11 @@
 
             window.showLegal = function (title, content) {
                 $('#legalTitle').text(title);
-                $('#legalBody').html(content);
+                // Clean content by trimming top/bottom and each line
+                const cleanContent = content.trim().split('\n').map(line => line.trim()).join('\n');
+                $('#legalBody').html(cleanContent);
                 $('#legalModal').fadeIn(200);
+                $('body').css('overflow', 'hidden');
             }
 
             window.showRefundPolicy = function(type) {
@@ -1433,10 +1472,12 @@
                 $('#legalTitle').text(title);
                 $('#legalBody').html(html);
                 $('#legalModal').fadeIn(200);
+                $('body').css('overflow', 'hidden');
             }
 
             window.closeLegal = function () {
                 $('#legalModal').fadeOut(200);
+                $('body').css('overflow', '');
             }
 
             // Close modal on click outside
@@ -1489,7 +1530,7 @@
             // 5. Submit & Payment Handler
             $('#bookingWizard').on('submit', function (e) {
                 const btn = $('#confirmBtn');
-                const advanceRequired = <?= (!empty($service['advance_type']) && $service['advance_value'] > 0) ? 'true' : 'false' ?>;
+                const advanceRequired = <?= (!$reschedule_id && !empty($service['advance_type']) && $service['advance_value'] > 0) ? 'true' : 'false' ?>;
 
                 if (advanceRequired && !$('#razorpay_payment_id').val()) {
                     e.preventDefault();

@@ -32,34 +32,40 @@ class Schedule
         $days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
         foreach ($days as $day) {
-            if (!isset($scheduleData[$day])) {
-                continue;
-            }
-
-            $data = $scheduleData[$day];
+            // If the day is not present in POST data, it means the provider turned it OFF
+            $data = $scheduleData[$day] ?? [];
             $is_available = isset($data['is_available']) ? 1 : 0;
-            $break_start = !empty($data['break_start']) ? $data['break_start'] : null;
-            $break_end = !empty($data['break_end']) ? $data['break_end'] : null;
 
-            // If and/end are also empty, treat as null though they usually should be set if available
+            $break_start = !empty($data['break_start']) ? $data['break_start'] : null;
+            $break_end   = !empty($data['break_end'])   ? $data['break_end']   : null;
+
+            // Only update times if the day is being set as available AND times are provided
+            // This prevents overwriting existing valid times with NULL when a day is toggled off
             $start_time = !empty($data['start_time']) ? $data['start_time'] : null;
-            $end_time = !empty($data['end_time']) ? $data['end_time'] : null;
+            $end_time   = !empty($data['end_time'])   ? $data['end_time']   : null;
 
             // Check if schedule exists for this day
-            $check_query = "SELECT id FROM provider_schedules WHERE provider_id = ? AND day_of_week = ?";
-            $check_stmt = $this->conn->prepare($check_query);
+            $check_query = "SELECT id, start_time, end_time FROM provider_schedules WHERE provider_id = ? AND day_of_week = ?";
+            $check_stmt  = $this->conn->prepare($check_query);
             $check_stmt->execute([$provider_id, $day]);
-            $exists = $check_stmt->rowCount() > 0;
+            $existing = $check_stmt->fetch(PDO::FETCH_ASSOC);
 
-            if ($exists) {
-                // Update existing schedule
+            if ($existing) {
+                // Preserve existing times if the new submission doesn't provide them
+                // (e.g. provider toggled the day OFF — keep their hours for when they turn it back ON)
+                if ($start_time === null) $start_time = $existing['start_time'];
+                if ($end_time   === null) $end_time   = $existing['end_time'];
+
                 $query = "UPDATE provider_schedules 
                           SET is_available = ?, start_time = ?, end_time = ?, break_start = ?, break_end = ?
                           WHERE provider_id = ? AND day_of_week = ?";
                 $stmt = $this->conn->prepare($query);
                 $stmt->execute([$is_available, $start_time, $end_time, $break_start, $break_end, $provider_id, $day]);
             } else {
-                // Insert new schedule
+                // Insert new row — only mark available if valid times exist
+                if ($start_time === null || $end_time === null) {
+                    $is_available = 0;
+                }
                 $query = "INSERT INTO provider_schedules (provider_id, day_of_week, is_available, start_time, end_time, break_start, break_end)
                           VALUES (?, ?, ?, ?, ?, ?, ?)";
                 $stmt = $this->conn->prepare($query);

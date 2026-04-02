@@ -342,3 +342,6 @@ Fields especially relevant to customer workflows:
 - `CustomerController::cancelAppointment()` hard-blocks strict-policy cancellations inside the last 24 hours instead of reading a variable strict threshold from configuration.
 - Standard customer registration does not insert a `customer_profiles` row immediately; that row is created lazily when `User::getCustomerProfile()` is first called.
 - Google OAuth currently creates customer accounts only, not provider accounts.
+
+
+http://localhost/TimeBuddy/reminder_checker.php

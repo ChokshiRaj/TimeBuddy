@@ -69,8 +69,8 @@ class Controller
 
         $ratio = min($maxWidth / $origWidth, $maxHeight / $origHeight);
 
-        // If the image is smaller than max size, just move it directly to maintain exact original quality
-        if ($ratio >= 1) {
+        // If the image is smaller than max size or GD extension is missing, just move it directly
+        if ($ratio >= 1 || !function_exists('imagecreatetruecolor')) {
             return move_uploaded_file($fileInfo['tmp_name'], $targetFilePath);
         }
 

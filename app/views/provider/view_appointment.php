@@ -7,7 +7,7 @@
     <title>Appointment Details - <?= getSetting('site_name') ?: 'TimeBuddy' ?></title>
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
             --primary: #3b7d7a;
@@ -294,7 +294,7 @@
 
     <div class="container">
         <a href="<?= BASE_URL ?>/provider/dashboard" class="back-link">
-            <i class="fa fa-chevron-left"></i> Back to Dashboard
+            <i class="fa-solid fa-chevron-left"></i> Back to Dashboard
         </a>
 
         <div class="row">
@@ -312,15 +312,15 @@
                                 <?= htmlspecialchars($appointment['service_name']) ?>
                             </h2>
                             <p style="color: var(--text-muted); font-size: 14px; margin-top: 5px;">
-                                <i class="fa fa-hashtag"></i> Booking ID:
+                                <i class="fa-solid fa-hashtag"></i> Booking ID:
                                 <strong>#<?= $appointment['id'] ?></strong>
                                 <span style="margin: 0 10px; color: #e2e8f0;">|</span>
-                                <i class="fa fa-clock-o"></i> Booked on:
+                                <i class="fa-regular fa-clock"></i> Booked on:
                                 <?= date('M d, Y', strtotime($appointment['created_at'])) ?>
                             </p>
                         </div>
                         <div class="status-badge status-<?= $appointment['status'] ?>">
-                            <i class="fa fa-circle" style="font-size: 8px;"></i>
+                            <i class="fa-solid fa-circle" style="font-size: 8px;"></i>
                             <?= str_replace('_', ' ', $appointment['status']) ?>
                         </div>
                     </div>
@@ -328,13 +328,13 @@
                     <div class="details-grid">
                         <div class="detail-item">
                             <label>Appointment Date</label>
-                            <p><i class="fa fa-calendar-check-o" style="color: #6366f1;"></i>
+                            <p><i class="fa-regular fa-calendar-check" style="color: #6366f1;"></i>
                                 <?= date('l, F j, Y', strtotime($appointment['appointment_date'])) ?>
                             </p>
                         </div>
                         <div class="detail-item">
                             <label>Time Slot</label>
-                            <p><i class="fa fa-clock-o" style="color: #f59e0b;"></i>
+                            <p><i class="fa-regular fa-clock" style="color: #f59e0b;"></i>
                                 <?= date('h:i A', strtotime($appointment['start_time'])) ?> -
                                 <?= date('h:i A', strtotime($appointment['end_time'])) ?>
                                 <span
@@ -345,7 +345,7 @@
                         <div class="detail-item">
                             <label>Service Mode</label>
                             <p>
-                                <i class="fa <?= ($appointment['selected_mode_id'] == 2) ? 'fa-home' : 'fa-building-o' ?>"
+                                <i class="fa-solid <?= ($appointment['selected_mode_id'] == 2) ? 'fa-house' : 'fa-building' ?>"
                                     style="color: var(--primary);"></i>
                                 <?= htmlspecialchars($appointment['mode_name']) ?>
                             </p>
@@ -356,7 +356,7 @@
                                 <?php
                                 $payStatus = $appointment['payment_status'] ?? 'unpaid';
                                 $payColor = '#f59e0b';
-                                $payIcon = 'fa-credit-card';
+                                $payIcon = 'fa-solid fa-credit-card';
                                 $payLabel = 'Unpaid';
 
                                 if ($payStatus === 'paid') {
@@ -365,15 +365,15 @@
                                     $payLabel = 'Fully Paid';
                                 } elseif ($payStatus === 'partially_paid') {
                                     $payColor = '#3b82f6';
-                                    $payIcon = 'fa-adjust';
+                                    $payIcon = 'fa-solid fa-circle-half-stroke';
                                     $payLabel = 'Advance Paid';
                                 } elseif ($payStatus === 'refunded') {
                                     $payColor = '#ef4444';
-                                    $payIcon = 'fa-undo';
+                                    $payIcon = 'fa-solid fa-rotate-left';
                                     $payLabel = 'Refunded';
                                 }
                                 ?>
-                                <i class="fa <?= $payIcon ?>" style="color: <?= $payColor ?>;"></i>
+                                <i class="<?= $payIcon ?>" style="color: <?= $payColor ?>;"></i>
                                 <span style="font-weight: 700; color: <?= $payColor ?>;"><?= $payLabel ?></span>
                             </p>
                             <?php if (!empty($appointment['payment_record']) && $appointment['payment_record']['status'] === 'completed'): ?>
@@ -384,7 +384,7 @@
                                 <a href="<?= BASE_URL ?>/provider/refund/<?= $appointment['payment_record']['payment_id'] ?? '' ?>"
                                     style="font-size: 12px; color: #ef4444; font-weight: 700; margin-top: 6px; display:inline-block;"
                                     onclick="return confirm('Are you sure you want to refund this payment?')">
-                                    <i class="fa fa-undo"></i> Refund this payment
+                                    <i class="fa-solid fa-rotate-left"></i> Refund this payment
                                 </a>
                             <?php elseif ($payStatus === 'refunded'): ?>
                                 <small style="color: #ef4444; font-size: 12px; margin-top: 4px; display:block;">
@@ -399,7 +399,7 @@
                             style="margin-top: 30px; padding: 25px; background: #f0fdfa; border-radius: 16px; border: 1px solid #ccfbf1;">
                             <label
                                 style="font-size: 11px; font-weight: 800; color: #0d9488; text-transform: uppercase; display: block; margin-bottom: 8px;">
-                                <i class="fa fa-map-marker"></i> Service Address (Customer Location)
+                                <i class="fa-solid fa-location-dot"></i> Service Address (Customer Location)
                             </label>
                             <p
                                 style="margin: 0; color: var(--text-main); font-size: 15px; font-weight: 700; line-height: 1.5;">
@@ -409,7 +409,7 @@
                                 <a href="https://www.google.com/maps/dir/?api=1&destination=<?= urlencode($appointment['service_address']) ?>"
                                     target="_blank" class="btn btn-sm"
                                     style="background: #0d9488; color: #fff; border-radius: 10px; font-weight: 700; padding: 8px 16px;">
-                                    <i class="fa fa-location-arrow"></i> Open in Google Maps
+                                    <i class="fa-solid fa-location-arrow"></i> Open in Google Maps
                                 </a>
                             </div>
                         </div>
@@ -418,7 +418,7 @@
                     <?php if (!empty($appointment['client_note'])): ?>
                         <div style="margin-top: 35px;">
                             <div class="section-header">
-                                <i class="fa fa-commenting-o"></i>
+                                <i class="fa-regular fa-comment-dots"></i>
                                 <h3>Customer Note</h3>
                             </div>
                             <div
@@ -432,7 +432,7 @@
                 <!-- Manage Card -->
                 <div class="card-premium">
                     <div class="section-header">
-                        <i class="fa fa-sliders"></i>
+                        <i class="fa-solid fa-sliders"></i>
                         <h3>Manage Appointment</h3>
                     </div>
 
@@ -441,7 +441,7 @@
                             style="margin-bottom: 25px; padding: 25px; background: #fff1f2; border-radius: 16px; border: 1px solid #fecaca; display: flex; gap: 20px; align-items: flex-start;">
                             <div
                                 style="width: 48px; height: 48px; border-radius: 14px; background: #fee2e2; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                                <i class="fa fa-ban" style="color: #ef4444; font-size: 20px;"></i>
+                                <i class="fa-solid fa-ban" style="color: #ef4444; font-size: 20px;"></i>
                             </div>
                             <div>
                                 <?php
@@ -484,7 +484,7 @@
                         <div style="display: flex; gap: 12px; flex-wrap: wrap; width: 100%;">
                             <?php if ($appointment['status'] === 'pending'): ?>
                                 <button class="btn-manage btn-confirm" onclick="updateStatus('confirmed')">
-                                    <i class="fa fa-check-circle"></i> Confirm Appointment
+                                    <i class="fa-solid fa-circle-check"></i> Confirm Appointment
                                 </button>
                             <?php endif; ?>
 
@@ -497,14 +497,14 @@
                                         onclick="updateStatus('completed')"
                                         <?= !$isTimeReady ? 'disabled style="opacity: 0.6; cursor: not-allowed;"' : '' ?>
                                         title="<?= !$isTimeReady ? 'Available at ' . date('h:i A', $appStart) : 'Mark as Completed' ?>">
-                                    <i class="fa fa-flag-checkered"></i> Mark as Completed
+                                    <i class="fa-solid fa-flag-checkered"></i> Mark as Completed
                                 </button>
                             <?php endif; ?>
 
                             <?php if (in_array($appointment['status'], ['pending', 'confirmed'])): ?>
                                 <button class="btn-manage btn-cancel-trigger"
                                     onclick="$('#action-buttons').hide(); $('#cancel-reason-container').show();">
-                                    <i class="fa fa-times-circle"></i> Cancel Appointment
+                                    <i class="fa-solid fa-circle-xmark"></i> Cancel Appointment
                                 </button>
                             <?php endif; ?>
 
@@ -517,7 +517,7 @@
                             <a href="<?= BASE_URL ?>/provider/clientProfile/<?= $appointment['customer_id'] ?>"
                                 class="btn-manage"
                                 style="background: #fff; color: var(--text-main); border: 1px solid var(--card-border); margin-left: auto;">
-                                <i class="fa fa-vcard-o"></i> Go to Client CRM
+                                <i class="fa-regular fa-id-card"></i> Go to Client CRM
                             </a>
                         </div>
 
@@ -538,7 +538,7 @@
                 <!-- Customer Profile -->
                 <div class="card-premium customer-card">
                     <div class="section-header" style="justify-content: center; border: none; margin-bottom: 10px;">
-                        <i class="fa fa-user"></i>
+                        <i class="fa-solid fa-user"></i>
                         <h3>Customer Profile</h3>
                     </div>
 
@@ -580,11 +580,11 @@
                     <?php if (!empty($appointment['customer_phone'])): ?>
                         <div style="display: flex; flex-direction: column; gap: 10px;">
                             <a href="tel:<?= $appointment['customer_phone'] ?>" class="contact-btn btn-call">
-                                <i class="fa fa-phone"></i> Call Customer
+                                <i class="fa-solid fa-phone"></i> Call Customer
                             </a>
                             <a href="https://wa.me/<?= preg_replace('/[^0-9]/', '', $appointment['customer_phone']) ?>"
                                 target="_blank" class="contact-btn btn-whatsapp">
-                                <i class="fa fa-whatsapp"></i> Chat on WhatsApp
+                                <i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp
                             </a>
                         </div>
                     <?php endif; ?>
@@ -593,7 +593,7 @@
                 <!-- Financial Card -->
                 <div class="card-premium">
                     <div class="section-header">
-                        <i class="fa fa-money"></i>
+                        <i class="fa-solid fa-money-bill-wave"></i>
                         <h3>Financial Details</h3>
                     </div>
 

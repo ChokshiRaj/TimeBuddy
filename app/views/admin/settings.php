@@ -444,9 +444,7 @@
                     <li><a href="#system" data-toggle="tab"><i class="glyphicon glyphicon-off"></i> Maintenance</a></li>
                     <li><a href="#mail" data-toggle="tab"><i class="glyphicon glyphicon-envelope"></i> Email Config</a>
                     </li>
-                    <li><a href="#google" data-toggle="tab"><i class="glyphicon glyphicon-globe"></i> Google
-                            Services</a>
-                    </li>
+                    <li><a href="#google" data-toggle="tab"><i class="glyphicon glyphicon-globe"></i> Google Services</a></li>
                 </ul>
             </div>
         </div>
@@ -488,7 +486,7 @@
                                 <div class="form-group">
                                     <label>Support Number</label>
                                     <input type="tel" name="settings[business_phone]" class="form-control"
-                                        value="<?= $settings['business_phone'] ?? '' ?>">
+                                        value="<?= $settings['business_phone'] ?? '' ?>" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -592,11 +590,6 @@
 
                     <div class="tab-pane" id="branding">
                         <h4>Branding & Identity</h4>
-                        <div class="form-group">
-                            <label>Site Logo URL</label>
-                            <input type="text" name="settings[site_logo]" class="form-control"
-                                value="<?= $settings['site_logo'] ?? '' ?>">
-                        </div>
                         <hr>
                         <h4 style="font-size: 16px;">Social Media Links</h4>
                         <div class="form-group">
@@ -627,6 +620,35 @@
                             <label>Privacy Policy</label>
                             <textarea name="settings[privacy_policy]"
                                 class="summernote"><?= $settings['privacy_policy'] ?? '' ?></textarea>
+                        </div>
+
+                        <hr style="margin: 40px 0; border-color: #f1f5f9;">
+
+                        <div class="switch-group">
+                            <div class="switch-info">
+                                <i class="glyphicon glyphicon-bullhorn"></i>
+                                <div class="switch-text">
+                                    <h5>Cookie Notice Banner</h5>
+                                    <p>When enabled, a cookie consent banner will be shown to new visitors.</p>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="hidden" name="settings[cookie_notice_enabled]" value="off">
+                                <input type="checkbox" name="settings[cookie_notice_enabled]" id="cookieNoticeToggle" value="on" <?= ($settings['cookie_notice_enabled'] ?? 'off') == 'on' ? 'checked' : '' ?>>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Cookie Notice Message (Popup Content)</label>
+                            <textarea name="settings[cookie_notice_content]" class="summernote"><?= $settings['cookie_notice_content'] ?? 'We use cookies to improve your experience. By continuing to browse, you agree to our use of cookies.' ?></textarea>
+                            <p class="text-muted">This message will appear in the cookie banner at the bottom of the screen.</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Full Cookie Policy (Optional)</label>
+                            <textarea name="settings[cookie_policy]" class="summernote"><?= $settings['cookie_policy'] ?? '' ?></textarea>
+                            <p class="text-muted">You can write your detailed cookie policy here for more transparency.</p>
                         </div>
                     </div>
 
@@ -760,6 +782,8 @@
                                 <i class="glyphicon glyphicon-eye-open toggle-password"></i>
                             </div>
                         </div>
+                    </div>
+
                     </div>
                 </div>
 

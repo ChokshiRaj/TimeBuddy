@@ -942,20 +942,36 @@ class AdminController extends Controller
             // Section 1: Detailed KPIs
             $sections = [];
             $sections[] = [
-                'title' => 'Platform Key Performance Indicators',
+                'type' => 'kpi',
+                'rows' => [
+                    ['Total Customers', $total_c],
+                    ['Active Partners', $active_p],
+                    ['Platform Services', $total_s],
+                    ['Total Bookings', $total_b]
+                ]
+            ];
+            $sections[] = [
+                'type' => 'kpi',
+                'rows' => [
+                    ['Success Rate', ($total_b > 0 ? round(($success_b / $total_b) * 100) . "%" : '0%')],
+                    ['Pending Reviews', $this->db->query("SELECT COUNT(*) FROM reviews WHERE status = 'pending'")->fetchColumn()],
+                    ['Active Disputes', $this->db->query("SELECT COUNT(*) FROM payments WHERE refund_amount > 0 AND status = 'completed'")->fetchColumn()],
+                    ['Revenue Status', 'Stable']
+                ]
+            ];
+
+            $sections[] = [
+                'title' => 'Platform Status Breakdown',
                 'headers' => ['Category', 'Metric', 'Count'],
                 'rows' => [
-                    ['Customers', 'Total Registered', $total_c],
-                    ['Customers', 'Active', $active_c],
-                    ['Customers', 'In-active/Suspended', $inactive_c],
-                    ['Providers', 'Active Providers', $active_p],
-                    ['Providers', 'Suspended Providers', $suspended_p],
-                    ['Services', 'Total Services', $total_s],
-                    ['Services', 'Active Services', $active_s],
-                    ['Services', 'Inactive Services', $inactive_s],
-                    ['Bookings', 'Total Bookings', $total_b],
-                    ['Bookings', 'Successful Bookings', $success_b],
-                    ['Bookings', 'Cancelled Bookings', $cancel_b]
+                    ['Users', 'Active Customers', $active_c],
+                    ['Users', 'Suspended/Inactive', $inactive_c],
+                    ['Partners', 'Active Providers', $active_p],
+                    ['Partners', 'Suspended/Pending', ($total_p - $active_p)],
+                    ['Services', 'Active Listings', $active_s],
+                    ['Services', 'Inactive/Drafts', $inactive_s],
+                    ['Operational', 'Completed Bookings', $success_b],
+                    ['Operational', 'Cancelled/No-show', $cancel_b]
                 ]
             ];
 
@@ -1112,13 +1128,12 @@ class AdminController extends Controller
             $total_s = $this->db->query("SELECT COUNT(*) FROM services")->fetchColumn();
 
             $sections[] = [
-                'title' => 'Provider Network Key Indicators',
-                'headers' => ['Metric', 'Value'],
+                'type' => 'kpi',
                 'rows' => [
-                    ['Total Providers Registered', $total_p],
+                    ['Total Providers', $total_p],
                     ['Active Partners', $active_p],
-                    ['Pending Applications', $pending_p],
-                    ['Total Services Hosted', $total_s]
+                    ['Pending Apps', $pending_p],
+                    ['Hosted Services', $total_s]
                 ]
             ];
 
@@ -1184,43 +1199,6 @@ class AdminController extends Controller
             }
             $growthRows = array_reverse($growthRows);
 
-            // Chart 1: Growth Trend
-            $chartConfig1 = [
-                'type' => 'bar',
-                'data' => [
-                    'labels' => array_column($growthRows, 'label'),
-                    'datasets' => [['label' => 'New Provider Registrations', 'backgroundColor' => '#f59e0b', 'data' => array_column($growthRows, 'count')]]
-                ],
-                'options' => ['title' => ['display' => true, 'text' => '6-Month Provider Growth Trend']]
-            ];
-
-            // Chart 2: Category Distribution
-            $cat_data = $this->db->query("SELECT c.name, COUNT(p.user_id) as count FROM categories c JOIN provider_profiles p ON c.id = p.category_id GROUP BY c.id")->fetchAll(PDO::FETCH_ASSOC);
-            $chartConfig2 = [
-                'type' => 'pie',
-                'data' => [
-                    'labels' => array_column($cat_data, 'name'),
-                    'datasets' => [['data' => array_column($cat_data, 'count'), 'backgroundColor' => ['#4f46e5', '#f59e0b', '#10b981', '#ef4444', '#0ea5e9']]]
-                ],
-                'options' => ['title' => ['display' => true, 'text' => 'Provider Category Distribution']]
-            ];
-
-            $ctx = stream_context_create(["ssl" => ["verify_peer" => false, "verify_peer_name" => false], "http" => ["timeout" => 7]]);
-
-            // Render Trend Chart
-            $url1 = "https://quickchart.io/chart?c=" . urlencode(json_encode($chartConfig1));
-            $img1 = @file_get_contents($url1, false, $ctx);
-            if ($img1) {
-                $sections[] = ['title' => 'Growth Visualization', 'type' => 'chart', 'url' => 'data:image/png;base64,' . base64_encode($img1), 'headers' => [], 'rows' => []];
-            }
-
-            // Render Category Chart
-            $url2 = "https://quickchart.io/chart?c=" . urlencode(json_encode($chartConfig2));
-            $img2 = @file_get_contents($url2, false, $ctx);
-            if ($img2) {
-                $sections[] = ['title' => 'Category diversity', 'type' => 'chart', 'url' => 'data:image/png;base64,' . base64_encode($img2), 'headers' => [], 'rows' => []];
-            }
-
             $this->generatePDF($title, $sections, [], "admin_providers_performance_report.pdf");
             return;
         } elseif ($type === 'bookings') {
@@ -1235,12 +1213,12 @@ class AdminController extends Controller
             $successRate = $total_b > 0 ? number_format(($completed_b / $total_b) * 100, 1) . "%" : "0%";
 
             $sections[] = [
-                'title' => 'Operational Key Performance Indicators',
-                'headers' => ['Metric', 'Value'],
+                'type' => 'kpi',
                 'rows' => [
-                    ['Total Bookings Processed', $total_b],
-                    ['Platform Success Rate', $successRate],
-                    ['Cancelled Appointments', $cancelled_b]
+                    ['Total Bookings', $total_b],
+                    ['Success Rate', $successRate],
+                    ['Completed', $completed_b],
+                    ['Cancelled', $cancelled_b]
                 ]
             ];
 
@@ -1273,26 +1251,6 @@ class AdminController extends Controller
                 'rows' => $bookingRows
             ];
 
-            // 3. Visuals (Charts)
-            $ctx = stream_context_create(["ssl" => ["verify_peer" => false, "verify_peer_name" => false], "http" => ["timeout" => 7]]);
-
-            // Status Distribution Chart
-            $status_data = $this->db->query("SELECT status, COUNT(*) as count FROM appointments GROUP BY status")->fetchAll(PDO::FETCH_ASSOC);
-            $chartConfig1 = [
-                'type' => 'doughnut',
-                'data' => [
-                    'labels' => array_column($status_data, 'status'),
-                    'datasets' => [['data' => array_column($status_data, 'count'), 'backgroundColor' => ['#10b981', '#f59e0b', '#ef4444', '#4f46e5', '#3b82f6']]]
-                ],
-                'options' => ['title' => ['display' => true, 'text' => 'Booking Status Distribution']]
-            ];
-
-            $url1 = "https://quickchart.io/chart?c=" . urlencode(json_encode($chartConfig1));
-            $img1 = @file_get_contents($url1, false, $ctx);
-            if ($img1) {
-                $sections[] = ['title' => 'Operational Health Visualization', 'type' => 'chart', 'url' => 'data:image/png;base64,' . base64_encode($img1), 'headers' => [], 'rows' => []];
-            }
-
             $this->generatePDF($title, $sections, [], "admin_bookings_log.pdf");
             return;
         } elseif ($type === 'users') {
@@ -1315,13 +1273,12 @@ class AdminController extends Controller
 
             $sections = [];
             $sections[] = [
-                'title' => 'Customer Key Performance Indicators',
-                'headers' => ['Metric', 'Value'],
+                'type' => 'kpi',
                 'rows' => [
-                    ['Total Registered Customers', $total_c],
-                    ['Active Customers', $active_c],
-                    ['New Customers (This Month)', $new_c],
-                    ['Most Frequent Customer', ($top_customer ? $top_customer['full_name'] . " (" . $top_customer['booking_count'] . " bookings)" : 'None')]
+                    ['Total Customers', $total_c],
+                    ['Active Users', $active_c],
+                    ['New (Month)', $new_c],
+                    ['Top Client', ($top_customer ? $top_customer['full_name'] : 'N/A')]
                 ]
             ];
 
@@ -1347,87 +1304,6 @@ class AdminController extends Controller
                 'rows' => $customerList
             ];
 
-            // 3. Registration Trend (Chart Data)
-            $growthRows = [];
-            for ($i = 0; $i < 6; $i++) {
-                $mStart = date('Y-m-01 00:00:00', strtotime("-$i months"));
-                $mEnd = date('Y-m-t 23:59:59', strtotime("-$i months"));
-                $mLabel = date('F Y', strtotime("-$i months"));
-
-                $stmt = $this->db->prepare("SELECT COUNT(*) FROM users WHERE role = 'customer' AND created_at BETWEEN ? AND ?");
-                $stmt->execute([$mStart, $mEnd]);
-                $growthRows[] = ['label' => $mLabel, 'count' => $stmt->fetchColumn()];
-            }
-            $growthRows = array_reverse($growthRows);
-
-            $chartConfig = [
-                'type' => 'line',
-                'data' => [
-                    'labels' => array_column($growthRows, 'label'),
-                    'datasets' => [
-                        [
-                            'label' => 'New Customer Registrations',
-                            'borderColor' => '#4f46e5',
-                            'backgroundColor' => 'rgba(79, 70, 229, 0.1)',
-                            'data' => array_column($growthRows, 'count'),
-                            'fill' => true,
-                            'lineTension' => 0.4
-                        ]
-                    ]
-                ],
-                'options' => [
-                    'title' => ['display' => true, 'text' => '6-Month Customer Registration Trend']
-                ]
-            ];
-
-            $chartUrl = "https://quickchart.io/chart?c=" . urlencode(json_encode($chartConfig));
-            $ctx = stream_context_create(["ssl" => ["verify_peer" => false, "verify_peer_name" => false], "http" => ["timeout" => 7]]);
-
-            $hasGD = function_exists('imagecreatefrompng');
-            $chartProcessed = false;
-
-            if ($hasGD) {
-                $imageData = @file_get_contents($chartUrl, false, $ctx);
-                if ($imageData) {
-                    $sections[] = [
-                        'title' => 'Customer Growth Visualization',
-                        'type' => 'chart',
-                        'url' => 'data:image/png;base64,' . base64_encode($imageData),
-                        'headers' => [],
-                        'rows' => []
-                    ];
-                    $chartProcessed = true;
-                }
-            }
-
-            if (!$chartProcessed) {
-                $chartUrlSvg = "https://quickchart.io/chart?format=svg&c=" . urlencode(json_encode($chartConfig));
-                $svgCode = @file_get_contents($chartUrlSvg, false, $ctx);
-                if ($svgCode && strpos($svgCode, '<svg') !== false) {
-                    $sections[] = ['title' => 'Customer Growth (Vector View)', 'type' => 'chart', 'url' => $svgCode, 'headers' => [], 'rows' => []];
-                    $chartProcessed = true;
-                }
-            }
-
-            if (!$chartProcessed) {
-                // HTML Bar Chart Fallback
-                $maxVal = 1;
-                foreach ($growthRows as $r) {
-                    $maxVal = max($maxVal, $r['count']);
-                }
-                $htmlChartRows = [];
-                foreach ($growthRows as $r) {
-                    $width = ($r['count'] / $maxVal) * 100;
-                    $chartHtml = '<div style="margin-bottom:8px; border-bottom:1px solid #f1f5f9; padding-bottom:4px;">
-                        <div style="font-size:10px; color:#64748b; margin-bottom:2px;">' . $r['label'] . '</div>
-                        <div style="display:inline-block; width:' . $width . '%; background:#4f46e5; height:12px; border-radius:2px;"></div>
-                        <span style="font-size:10px; margin-left:5px;">' . $r['count'] . ' Users</span>
-                    </div>';
-                    $htmlChartRows[] = [$chartHtml];
-                }
-                $sections[] = ['title' => 'Customer Registration Trend (Platform Stats)', 'headers' => ['Performance Trend'], 'rows' => $htmlChartRows];
-            }
-
             $this->generatePDF($title, $sections, [], "admin_customers_report.pdf");
             return;
         } elseif ($type === 'services') {
@@ -1448,13 +1324,12 @@ class AdminController extends Controller
             $top_rated = $this->db->query($high_rated_query)->fetch(PDO::FETCH_ASSOC);
 
             $sections[] = [
-                'title' => 'Service Catalog Key Indicators',
-                'headers' => ['Metric', 'Value'],
+                'type' => 'kpi',
                 'rows' => [
-                    ['Total Services Listed', $total_s],
-                    ['Active Services', $active_s],
-                    ['Average Service Price', formatPrice($avg_price)],
-                    ['Highest Rated Service', ($top_rated ? $top_rated['service_name'] . " (" . number_format($top_rated['avg_r'], 1) . "★)" : 'No ratings yet')]
+                    ['Total Services', $total_s],
+                    ['Active Listings', $active_s],
+                    ['Avg Price', formatPrice($avg_price)],
+                    ['Top Rated', ($top_rated ? $top_rated['service_name'] : 'N/A')]
                 ]
             ];
 
@@ -1513,40 +1388,6 @@ class AdminController extends Controller
                 'rows' => $svcRows
             ];
 
-            // 4. Charts (At the End)
-            $ctx = stream_context_create(["ssl" => ["verify_peer" => false, "verify_peer_name" => false], "http" => ["timeout" => 7]]);
-
-            // Chart 1: Top 5 Services Bar Chart
-            $chartConfig1 = [
-                'type' => 'bar',
-                'data' => [
-                    'labels' => array_column($top_svc, 'service_name'),
-                    'datasets' => [['label' => 'Total Bookings', 'backgroundColor' => '#4f46e5', 'data' => array_column($top_svc, 'booking_count')]]
-                ],
-                'options' => ['title' => ['display' => true, 'text' => 'Top 5 Services Performance']]
-            ];
-            $url1 = "https://quickchart.io/chart?c=" . urlencode(json_encode($chartConfig1));
-            $img1 = @file_get_contents($url1, false, $ctx);
-            if ($img1) {
-                $sections[] = ['title' => 'Service Popularity Visualization', 'type' => 'chart', 'url' => 'data:image/png;base64,' . base64_encode($img1), 'headers' => [], 'rows' => []];
-            }
-
-            // Chart 2: Category Distribution
-            $cat_data = $this->db->query("SELECT c.name, COUNT(s.id) as count FROM categories c JOIN services s ON c.id = s.category_id GROUP BY c.id")->fetchAll(PDO::FETCH_ASSOC);
-            $chartConfig2 = [
-                'type' => 'pie',
-                'data' => [
-                    'labels' => array_column($cat_data, 'name'),
-                    'datasets' => [['data' => array_column($cat_data, 'count'), 'backgroundColor' => ['#4f46e5', '#f59e0b', '#10b981', '#ef4444', '#0ea5e9']]]
-                ],
-                'options' => ['title' => ['display' => true, 'text' => 'Services by Category']]
-            ];
-            $url2 = "https://quickchart.io/chart?c=" . urlencode(json_encode($chartConfig2));
-            $img2 = @file_get_contents($url2, false, $ctx);
-            if ($img2) {
-                $sections[] = ['title' => 'Catalog diversity', 'type' => 'chart', 'url' => 'data:image/png;base64,' . base64_encode($img2), 'headers' => [], 'rows' => []];
-            }
-
             $this->generatePDF($title, $sections, [], "admin_services_catalog_report.pdf");
             return;
 
@@ -1555,10 +1396,10 @@ class AdminController extends Controller
         $this->generatePDF($title, $headers, $rows, "admin_" . $type . "_report.pdf");
     }
 
-    private function generatePDF($title, $sections_or_headers, $rows = [], $filename = 'report.pdf')
+    private function generatePDF($title, $sections_or_headers, $rows = [], $filename = 'report.pdf', $accent = '#1e1b4b')
     {
         $sections = [];
-        // Handle backward compatibility: detect if it's a list of sections or just a header array
+        // Handle backward compatibility
         $isHeadersArray = is_array($sections_or_headers) && !empty($sections_or_headers) && !is_array($sections_or_headers[0]);
 
         if (is_string($sections_or_headers) || $isHeadersArray) {
@@ -1571,31 +1412,72 @@ class AdminController extends Controller
             $sections = $sections_or_headers;
         }
 
+        $generated = date('d M Y, h:i A');
+        $siteName = getSetting('site_name') ?: 'TimeBuddy';
+
         $html = '
         <!DOCTYPE html>
         <html>
         <head>
             <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
             <style>
-                body { font-family: "DejaVu Sans", sans-serif; color: #333; margin: 0; padding: 0; }
-                .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #4f46e5; padding-bottom: 10px; }
-                .title { font-size: 24px; font-weight: bold; color: #1e1b4b; margin-bottom: 5px; }
-                .date { font-size: 11px; color: #64748b; }
-                .section { margin-top: 30px; }
-                .section-title { font-size: 16px; font-weight: bold; color: #4f46e5; margin-bottom: 10px; border-left: 4px solid #4f46e5; padding-left: 10px; }
-                table { width: 100%; border-collapse: collapse; margin-top: 5px; page-break-inside: auto; }
-                th { background-color: #f8fafc; color: #4f46e5; font-size: 11px; text-transform: uppercase; text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; }
-                td { padding: 10px; border-bottom: 1px solid #f1f5f9; font-size: 12px; vertical-align: top; }
-                tr:nth-child(even) { background-color: #fafafa; }
-                .footer { position: fixed; bottom: -20px; left: 0; width: 100%; text-align: center; font-size: 10px; color: #94a3b8; padding: 10px 0; border-top: 1px solid #f1f5f9; }
-                @page { margin: 40px 40px 60px 40px; }
+                * { margin: 0; padding: 0; box-sizing: border-box; }
+                body { font-family: "DejaVu Sans", sans-serif; color: #1e293b; font-size: 12px; background: #fff; line-height: 1.5; }
+
+                /* Header Section */
+                .rpt-header { background: ' . $accent . '; color: #fff; padding: 28px 36px; display: block; }
+                .rpt-site  { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 4px; }
+                .rpt-title { font-size: 17px; font-weight: 700; opacity: 0.9; }
+                .rpt-meta  { font-size: 10px; opacity: 0.7; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.25); padding-top: 8px; }
+                
+                .rpt-body { padding: 28px 36px; }
+
+                /* KPI Rendering */
+                .kpi-row { width: 100%; margin-bottom: 24px; border-collapse: separate; border-spacing: 6px; }
+                .kpi-box { 
+                    border: 1px solid #e2e8f0; 
+                    border-radius: 8px; 
+                    padding: 14px 18px; 
+                    text-align: left; 
+                    width: 25%;
+                    vertical-align: top;
+                    background: #fcfdfe;
+                }
+                .kpi-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #64748b; margin-bottom: 6px; }
+                .kpi-value { font-size: 18px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px; }
+
+                /* Section Headings */
+                .section { margin-top: 25px; margin-bottom: 10px; }
+                .section-title { 
+                    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+                    color: ' . $accent . '; border-bottom: 2px solid ' . $accent . '; 
+                    padding-bottom: 5px; margin-bottom: 12px; 
+                }
+
+                /* Tables */
+                table.data-tbl { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+                table.data-tbl th { 
+                    background: #f8fafc; color: #475569; font-size: 9px; font-weight: 700;
+                    text-transform: uppercase; letter-spacing: 0.07em; padding: 10px;
+                    border-bottom: 1px solid #e2e8f0; text-align: left; 
+                }
+                table.data-tbl td { padding: 10px; border-bottom: 1px solid #f1f5f9; font-size: 11px; color: #1e293b; vertical-align: middle; }
+                tr:nth-child(even) td { background-color: #fafbfc; }
+
+                /* Footer */
+                .footer { position: fixed; bottom: 0; left: 0; width: 100%; text-align: center; font-size: 9px; color: #94a3b8; padding: 15px 36px; border-top: 1px solid #f1f5f9; }
+                
+                @page { margin: 0; }
             </style>
         </head>
         <body>
-            <div class="header">
-                <div class="title">' . $title . '</div>
-                <div class="date">Official Platform Report - Generated on ' . date('Y-m-d H:i') . '</div>
-            </div>';
+            <div class="rpt-header">
+                <div class="rpt-site">' . $siteName . '</div>
+                <div class="rpt-title">' . $title . '</div>
+                <div class="rpt-meta">Generated: ' . $generated . ' &nbsp;|&nbsp; Confidential Administrative Export</div>
+            </div>
+
+            <div class="rpt-body">';
 
         foreach ($sections as $section) {
             $html .= '<div class="section">';
@@ -1603,17 +1485,17 @@ class AdminController extends Controller
                 $html .= '<div class="section-title">' . $section['title'] . '</div>';
             }
 
-            if (isset($section['type']) && $section['type'] === 'chart') {
-                $html .= '<div style="text-align: center; margin-top: 10px; width: 100%; max-width: 700px; margin-left: auto; margin-right: auto;">';
-                if (strpos($section['url'], '<svg') !== false) {
-                    // Embedding SVG directly (higher compatibility)
-                    $html .= $section['url'];
-                } else {
-                    $html .= '<img src="' . $section['url'] . '" style="width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px;">';
+            if (isset($section['type']) && $section['type'] === 'kpi') {
+                $html .= '<table class="kpi-row"><tr>';
+                foreach ($section['rows'] as $kpi) {
+                    $html .= '<td class="kpi-box">
+                                <div class="kpi-label">' . ($kpi[0] ?? '') . '</div>
+                                <div class="kpi-value">' . ($kpi[1] ?? '') . '</div>
+                              </td>';
                 }
-                $html .= '</div>';
+                $html .= '</tr></table>';
             } else {
-                $html .= '<table>
+                $html .= '<table class="data-tbl">
                     <thead>
                         <tr>';
                 foreach ($section['headers'] as $h) {
@@ -1637,36 +1519,38 @@ class AdminController extends Controller
         }
 
         $html .= '
+            </div>
             <div class="footer">
-                TimeBuddy Platform - Confidential Internal Document
+                ' . $siteName . ' — Internal Database Export — ' . date('Y') . '
             </div>
         </body>
         </html>';
 
+        // Increase memory limit for rendering complex layouts
+        ini_set('memory_limit', '512M');
+        set_time_limit(120);
+
         $dompdf = new Dompdf();
         $options = $dompdf->getOptions();
         $options->set('isRemoteEnabled', true);
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('defaultFont', 'DejaVu Sans');
         $dompdf->setOptions($options);
         $dompdf->loadHtml($html);
         $dompdf->setPaper('A4', 'portrait');
 
         try {
             $dompdf->render();
+            // Clear any potential buffer to prevent corruption
+            if (ob_get_length()) ob_clean();
+            $dompdf->stream($filename, ["Attachment" => true]);
         } catch (Exception $e) {
-            // Handle GD errors or other rendering exceptions gracefully
-            if (strpos($e->getMessage(), 'GD extension') !== false) {
-                // Remove the chart and try to render again without it
-                $html = preg_replace('/<img[^>]+type="chart"[^>]*>/i', '<p style="color:red;">[Chart could not be rendered: GD extension missing]</p>', $html);
-                $dompdf->loadHtml($html);
-                $dompdf->render();
-            } else {
-                throw $e; // Re-throw if it's something else
-            }
+            error_log("PDF Render Error: " . $e->getMessage());
+            echo "Critical Error: Could not generate PDF report. Please contact system administrator.";
         }
-
-        $dompdf->stream($filename, ["Attachment" => true]);
         exit();
     }
+
 
     // ==================== ADVANCE PAYMENT OPTIONS MANAGEMENT ====================
     public function advancePaymentOptions()

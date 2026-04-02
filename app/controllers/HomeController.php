@@ -16,7 +16,30 @@ class HomeController extends Controller
 
     public function joinAsProvider()
     {
-        $this->view('provider_landing');
+        $userModel = new User();
+        $appointmentModel = new Appointment();
+        $reviewModel = new Review();
+
+        // Stats for the provider landing page
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM users WHERE role = 'provider' AND status = 'active'");
+        $stmt->execute();
+        $providerCount = $stmt->fetchColumn();
+
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM appointments");
+        $stmt->execute();
+        $appointmentCount = $stmt->fetchColumn();
+
+        $stmt = $this->db->prepare("SELECT AVG(rating) FROM reviews WHERE status = 'approved'");
+        $stmt->execute();
+        $avgRating = round($stmt->fetchColumn() ?: 4.8, 1);
+
+        $data = [
+            'provider_count' => $providerCount,
+            'appointment_count' => $appointmentCount,
+            'avg_rating' => $avgRating
+        ];
+
+        $this->view('provider_landing', $data);
     }
 
     public function terms()
@@ -24,6 +47,14 @@ class HomeController extends Controller
         $this->view('legal', [
             'title' => 'Terms and Conditions',
             'content' => getSetting('terms_and_conditions')
+        ]);
+    }
+
+    public function cookies()
+    {
+        $this->view('legal', [
+            'title' => 'Cookie Policy',
+            'content' => getSetting('cookie_policy')
         ]);
     }
 

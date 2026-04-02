@@ -256,6 +256,16 @@ class ProviderController extends Controller
             $userModel = new User();
             $profile = $userModel->getProfile($_SESSION['user_id']);
 
+            // Basic Server-side Validation
+            $name = trim($_POST['service_name'] ?? '');
+            $duration = intval($_POST['duration'] ?? 0);
+            $price = floatval($_POST['price'] ?? 0);
+
+            if (strlen($name) < 3 || $duration <= 0 || $price <= 0) {
+                header('Location: ' . BASE_URL . '/provider/addService?error=invalid_data');
+                exit();
+            }
+
             // Handle Image Uploads
             $imagePath = null;
             $imagePath2 = null;
@@ -375,6 +385,16 @@ class ProviderController extends Controller
             $userModel = new User();
             $profile = $userModel->getProfile($_SESSION['user_id']);
             $id = $_POST['id'];
+
+            // Basic Server-side Validation
+            $name = trim($_POST['service_name'] ?? '');
+            $duration = intval($_POST['duration'] ?? 0);
+            $price = floatval($_POST['price'] ?? 0);
+
+            if (strlen($name) < 3 || $duration <= 0 || $price <= 0) {
+                header('Location: ' . BASE_URL . '/provider/editService/' . $id . '?error=invalid_data');
+                exit();
+            }
 
             // Handle Image Uploads if provided
             $imagePath = null;
@@ -791,11 +811,12 @@ class ProviderController extends Controller
             if ($result) {
                 // Fetch appointment details for notification and email
                 $stmt = $this->db->prepare("SELECT a.*, s.service_name, u_cust.email as customer_email, u_cust.full_name as customer_name,
-                                           p.business_name
+                                           p.business_name, p.address as business_address, sm.name as mode_name
                                            FROM appointments a 
                                            JOIN services s ON a.service_id = s.id
                                            JOIN users u_cust ON a.customer_id = u_cust.id
                                            JOIN provider_profiles p ON a.provider_id = p.user_id
+                                           LEFT JOIN service_modes sm ON a.selected_mode_id = sm.id
                                            WHERE a.id = ?");
                 $stmt->execute([$appointmentId]);
                 $details = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -880,6 +901,8 @@ class ProviderController extends Controller
                                 'full_name' => $details['customer_name'],
                                 'customer_name' => $details['customer_name'],
                                 'service_name' => $details['service_name'],
+                                'service_mode' => $details['mode_name'],
+                                'address' => ($details['selected_mode_id'] == 2) ? $details['service_address'] : $details['business_address'],
                                 'date' => date('d M, Y', strtotime($details['appointment_date'])),
                                 'appointment_date' => date('D, M d Y', strtotime($details['appointment_date'])),
                                 'time' => date('h:i A', strtotime($details['start_time'])),
@@ -1588,8 +1611,8 @@ class ProviderController extends Controller
         $userModel = new User();
         $profile = $userModel->getProfile($providerId);
 
-        // 1. Identity Check (Phone, Address, and Experience > 0)
-        $identity = !empty($profile['phone_number']) && !empty($profile['address']) && !empty($profile['years_experience']);
+        // 1. Identity Check (Phone, Address, and Experience)
+        $identity = !empty($profile['phone_number']) && !empty($profile['address']) && ($profile['years_experience'] !== null && $profile['years_experience'] !== '');
 
         // 2. Operations Check (Razorpay Keys configured)
         require_once 'app/models/ProviderSetting.php';

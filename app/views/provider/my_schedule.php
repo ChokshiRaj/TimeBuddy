@@ -489,11 +489,32 @@
                     const breakStartInput = $('input[name="schedule[' + dayKey + '][break_start]"]');
                     const breakEndInput = $('input[name="schedule[' + dayKey + '][break_end]"]');
                     
-                    const startTime = startInput.val();
-                    const endTime = endInput.val();
-                    const breakStart = breakStartInput.val();
-                    const breakEnd = breakEndInput.val();
+                    let startTime = startInput.val();
+                    let endTime = endInput.val();
+                    let breakStart = breakStartInput.val();
+                    let breakEnd = breakEndInput.val();
                     const errorContainer = $('#error-' + dayKey);
+
+                    // Auto-correct end times (assuming they meant PM if end < start AND end < 12)
+                    if (startTime && endTime) {
+                        let sH = parseInt(startTime.split(':')[0]);
+                        let eH = parseInt(endTime.split(':')[0]);
+                        if (sH >= eH && eH < 12) {
+                            let newEH = eH + 12;
+                            endTime = newEH.toString().padStart(2, '0') + ':' + endTime.split(':')[1];
+                            endInput.val(endTime);
+                        }
+                    }
+
+                    if (breakStart && breakEnd) {
+                        let bsH = parseInt(breakStart.split(':')[0]);
+                        let beH = parseInt(breakEnd.split(':')[0]);
+                        if (bsH >= beH && beH < 12) {
+                            let newBEH = beH + 12;
+                            breakEnd = newBEH.toString().padStart(2, '0') + ':' + breakEnd.split(':')[1];
+                            breakEndInput.val(breakEnd);
+                        }
+                    }
 
                     // Validate start time is before end time
                     if (startTime && endTime && startTime >= endTime) {

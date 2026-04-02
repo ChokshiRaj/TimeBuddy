@@ -29,6 +29,10 @@ try {
     echo "[" . date('Y-m-d H:i:s') . "] Starting Reminder Task...\n";
     $reminderEngine = new ReminderEngine();
     $reminderEngine->run();
+    
+    // SAVE THE LAST RUN TIME FOR THE ADMIN DASHBOARD
+    file_put_contents(__DIR__ . '/../tmp/last_run.txt', date('Y-m-d H:i:s'));
+    
     echo "[" . date('Y-m-d H:i:s') . "] Task Completed Successfully.\n";
 } catch (Exception $e) {
     echo "[" . date('Y-m-d H:i:s') . "] ERROR: " . $e->getMessage() . "\n";

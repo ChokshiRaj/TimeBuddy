@@ -699,7 +699,7 @@
                             </select>
                         </div>
                     </div>
-                    <div class="table-responsive">
+                    <div class="table-responsive" id="appointment-table-container">
                         <table class="table table-hover">
                             <thead>
                                 <tr>
@@ -1085,8 +1085,9 @@
             // Data for Top Services
             const topServices = <?= json_encode($top_services) ?>;
             const hasServiceData = topServices.length > 0;
-            const serviceLabels = hasServiceData ? topServices.map(item => item.service_name) : ['Waiting for first booking...'];
-            const serviceData = hasServiceData ? topServices.map(item => item.count) : [0.1]; // Small value for minimal visual
+            const serviceLabels = hasServiceData ? topServices.map(item => item.service_name) : [];
+            const serviceData = hasServiceData ? topServices.map(item => item.count) : []; 
+
 
             const ctxTop = document.getElementById('topServicesChart').getContext('2d');
 
@@ -1126,10 +1127,12 @@
                     scales: {
                         x: {
                             beginAtZero: true,
-                            grid: { color: '#f0f0f0', drawBorder: false },
+                            suggestedMax: 5,
+                            grid: { color: '#f8fafc', drawBorder: false },
                             ticks: {
                                 stepSize: 1,
-                                padding: 10
+                                padding: 10,
+                                font: { weight: '600' }
                             }
                         },
                         y: {
@@ -1147,8 +1150,8 @@
             // Data for Status Distribution
             const statusDistribution = <?= json_encode($status_distribution) ?>;
             const hasStatusData = statusDistribution.length > 0;
-            const statusLabels = hasStatusData ? statusDistribution.map(item => item.status.charAt(0).toUpperCase() + item.status.slice(1)) : ['No Bookings Yet'];
-            const statusData = hasStatusData ? statusDistribution.map(item => item.count) : [1];
+            const statusLabels = hasStatusData ? statusDistribution.map(item => item.status.charAt(0).toUpperCase() + item.status.slice(1)) : [];
+            const statusData = hasStatusData ? statusDistribution.map(item => item.count) : [];
             const statusColors = hasStatusData ? statusDistribution.map(item => {
                 switch (item.status) {
                     case 'pending': return '#ff8000';
@@ -1354,7 +1357,7 @@
                 const serviceId = $('#appt-service-filter').val();
                 const status = $('#appt-status-filter').val();
                 const search = $('#appt-search').val();
-                const tbody = $('.table-responsive tbody');
+                const tbody = $('#appointment-table-container tbody');
 
                 tbody.css('opacity', '0.5');
 
@@ -1453,9 +1456,11 @@
                     scales: {
                         y: {
                             beginAtZero: true,
+                            suggestedMax: 1000,
                             grid: { color: '#f1f5f9' },
                             ticks: {
                                 font: { weight: '600' },
+                                maxTicksLimit: 6,
                                 callback: function (value) {
                                     return '<?= getSetting('currency') ?> ' + value;
                                 }

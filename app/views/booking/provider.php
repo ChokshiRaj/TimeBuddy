@@ -88,16 +88,7 @@
             background: #f8fafc;
         }
 
-        .status-dot {
-            position: absolute;
-            bottom: -5px;
-            right: -5px;
-            width: 22px;
-            height: 22px;
-            background: #22c55e;
-            border: 4px solid #fff;
-            border-radius: 50%;
-        }
+
 
         .header-info-main {
             flex-grow: 1;
@@ -649,6 +640,93 @@
                 font-size: 24px;
             }
         }
+        .social-icon {
+            width: 34px;
+            height: 34px;
+            background: #f1f5f9;
+            color: #64748b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            text-decoration: none !important;
+        }
+
+        .social-icon:hover {
+            background: var(--primary-color);
+            color: #fff;
+            transform: translateY(-3px);
+        }
+
+        .legal-rendered-content {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #475569;
+        }
+
+        .legal-rendered-content b,
+        .legal-rendered-content strong {
+            color: #0f172a;
+            font-weight: 800;
+        }
+
+        .legal-rendered-content p {
+            margin-bottom: 12px;
+        }
+
+        .policy-tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 0;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .policy-tab-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .policy-tab-btn.active {
+            color: var(--primary-color);
+            background: none !important;
+        }
+
+        .policy-tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary-color);
+        }
+
+        .policy-content {
+            display: none;
+        }
+
+        .policy-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
     </style>
 </head>
 
@@ -681,7 +759,7 @@
                 <div class="header-avatar-box">
                     <img src="<?= $profile['avatar'] ? BASE_URL . '/' . $profile['avatar'] : 'https://ui-avatars.com/api/?name=' . urlencode($profile['full_name']) . '&size=200&background=3b7d7a&color=fff' ?>"
                         class="avatar-img" alt="Avatar">
-                    <div class="status-dot"></div>
+
                 </div>
 
                 <div class="header-info-main">
@@ -694,6 +772,28 @@
                             <div class="p-loc">
                                 <i class="fa-solid fa-location-dot"></i>
                                 <?= htmlspecialchars($profile['address'] ?: 'Premium Location & Online') ?>
+                            </div>
+                            <div class="p-social" style="margin-top: 15px; display: flex; gap: 12px; flex-wrap: wrap;">
+                                <?php if (!empty($profile['instagram_link'])): ?>
+                                    <a href="<?= htmlspecialchars($profile['instagram_link']) ?>" target="_blank" class="social-icon" title="Instagram">
+                                        <i class="fa-brands fa-instagram"></i>
+                                    </a>
+                                <?php endif; ?>
+                                <?php if (!empty($profile['facebook_link'])): ?>
+                                    <a href="<?= htmlspecialchars($profile['facebook_link']) ?>" target="_blank" class="social-icon" title="Facebook">
+                                        <i class="fa-brands fa-facebook-f"></i>
+                                    </a>
+                                <?php endif; ?>
+                                <?php if (!empty($profile['twitter_link'])): ?>
+                                    <a href="<?= htmlspecialchars($profile['twitter_link']) ?>" target="_blank" class="social-icon" title="Twitter">
+                                        <i class="fa-brands fa-x-twitter"></i>
+                                    </a>
+                                <?php endif; ?>
+                                <?php if (!empty($profile['website_link'])): ?>
+                                    <a href="<?= htmlspecialchars($profile['website_link']) ?>" target="_blank" class="social-icon" title="Website">
+                                        <i class="fa-solid fa-globe"></i>
+                                    </a>
+                                <?php endif; ?>
                             </div>
                         </div>
                         <div class="header-btns">
@@ -752,6 +852,38 @@
                         <span class="tag-item">Licensed</span>
                     </div>
                 </div>
+
+                <!-- Policies & Terms -->
+                <?php if (!empty($profile['terms_conditions']) || !empty($profile['privacy_policy'])): ?>
+                    <div class="card-panel">
+                        <div class="panel-title"><i class="fa-solid fa-file-contract"></i> Provider Policies & Terms</div>
+                        <div class="policy-tabs" style="display: flex; gap: 15px; margin-bottom: 20px; border-bottom: 1px solid #f1f5f9;">
+                            <?php if (!empty($profile['terms_conditions'])): ?>
+                                <button onclick="switchPolicy('terms')" id="btn-policy-terms" class="policy-tab-btn active">Terms of Service</button>
+                            <?php endif; ?>
+                            <?php if (!empty($profile['privacy_policy'])): ?>
+                                <button onclick="switchPolicy('privacy')" id="btn-policy-privacy" class="policy-tab-btn <?= empty($profile['terms_conditions']) ? 'active' : '' ?>">Privacy Policy</button>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="policy-display-area" style="max-height: 400px; overflow-y: auto; background: #fafcfc; border-radius: 12px; padding: 25px; border: 1px solid #f1f5f9;">
+                            <?php if (!empty($profile['terms_conditions'])): ?>
+                                <div id="policy-content-terms" class="policy-content active">
+                                    <div class="legal-rendered-content">
+                                        <?= htmlspecialchars_decode($profile['terms_conditions']) ?>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+                            <?php if (!empty($profile['privacy_policy'])): ?>
+                                <div id="policy-content-privacy" class="policy-content <?= empty($profile['terms_conditions']) ? 'active' : '' ?>">
+                                    <div class="legal-rendered-content">
+                                        <?= htmlspecialchars_decode($profile['privacy_policy']) ?>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
 
 
                 <!-- Services Offered -->
@@ -994,6 +1126,14 @@
         src="https://maps.googleapis.com/maps/api/js?key=<?= getSetting('google_maps_api_key') ?>&callback=initProviderMap"
         async defer></script>
     <script>
+        function switchPolicy(tab) {
+            $('.policy-tab-btn').removeClass('active');
+            $('.policy-content').removeClass('active');
+
+            $('#btn-policy-' + tab).addClass('active');
+            $('#policy-content-' + tab).addClass('active');
+        }
+
         function initProviderMap() {
             // Init Map if coordinates exist
             const lat = <?= $profile['latitude'] ?: 'null' ?>;

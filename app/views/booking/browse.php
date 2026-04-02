@@ -24,6 +24,22 @@
             --card-hover-shadow: 0 10px 25px rgba(59, 125, 122, 0.15);
         }
 
+        /* Fix for misplaced cards in grid */
+        .results-grid {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .results-grid::before,
+        .results-grid::after {
+            display: none !important;
+        }
+
+        .results-grid > [class*='col-'] {
+            display: flex;
+            flex-direction: column;
+        }
+
         body {
             background-color: var(--bg-color);
             font-family: 'Inter', sans-serif;
@@ -113,6 +129,10 @@
             cursor: pointer;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             position: relative;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: calc(100% - 30px); /* Account for margin-bottom */
         }
 
         .service-card:hover {
@@ -155,6 +175,9 @@
 
         .card-content {
             padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
         }
 
         .card-title {
@@ -197,6 +220,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            margin-top: auto;
         }
 
         .price-section {
@@ -458,13 +482,22 @@
                     <h2 style="font-weight: 800; margin: 0;">Explore Results</h2>
                 </div>
 
-                <div class="row">
+                <div class="row results-grid">
                     <?php if (empty($services)): ?>
-                        <div class="col-xs-12 text-center" style="padding: 60px 0;">
-                            <img src="https://cdni.iconscout.com/illustration/premium/thumb/no-search-result-found-6020163-5000494.png"
-                                style="width: 200px; opacity: 0.6;">
-                            <h3 style="font-weight: 700;">No services found</h3>
-                            <p>Try adjusting your search terms or expanding your filters.</p>
+                        <div class="col-xs-12 text-center"
+                            style="padding: 100px 20px; background: #fff; border-radius: 24px; border: 1px dashed #cbd5e1; margin: 20px 0 60px;">
+                            <div
+                                style="background: #f1f5f9; width: 100px; height: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 30px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);">
+                                <i class="fa fa-search" style="font-size: 36px; color: #64748b; opacity: 0.8;"></i>
+                            </div>
+                            <h3 style="font-weight: 800; color: #0f172a; margin-bottom: 15px; font-size: 24px;">No services found</h3>
+                            <p style="color: #64748b; font-size: 16px; max-width: 480px; margin: 0 auto 35px; line-height: 1.6;">
+                                We couldn't find any services matching your current filters. Try adjusting your search terms or clearing your filters to see more results.
+                            </p>
+                            <a href="<?= BASE_URL ?>/booking/browse" class="btn"
+                                style="background: var(--primary-color); color: #fff; font-weight: 700; border-radius: 12px; padding: 14px 35px; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(59, 125, 122, 0.2);">
+                                <i class="fa fa-refresh" style="margin-right: 8px;"></i> Show all services
+                            </a>
                         </div>
                     <?php else: ?>
                         <?php foreach ($services as $service): ?>

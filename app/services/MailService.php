@@ -48,9 +48,9 @@ class MailService
                 'password_reset' => ['file' => 'password_reset_request.html', 'subject' => 'Reset Your TimeBuddy Password'],
                 'password_changed' => ['file' => 'password_updated_notice.html', 'subject' => 'Security Alert: Your password has been changed'],
                 'provider_rejected' => ['file' => 'provider_rejected.html', 'subject' => 'Update regarding your provider application'],
-                'reminder_24h' => ['file' => 'reminder_24h.html', 'subject' => 'Tomorrow is the Day! 📅 (Reminder)'],
-                'reminder_6h' => ['file' => 'reminder_6h.html', 'subject' => '6 Hours to Go! ⏳ (Reminder)'],
-                'reminder_30m' => ['file' => 'reminder_30m.html', 'subject' => 'Starting in 30 Minutes! 🕒 (Final Reminder)']
+                'reminder_24h' => ['file' => 'reminder_24h.html', 'subject' => 'Appointment Reminder!!'],
+                'reminder_6h' => ['file' => 'reminder_6h.html', 'subject' => 'Appointment Reminder!!'],
+                'reminder_30m' => ['file' => 'reminder_30m.html', 'subject' => 'Appointment Reminder!!']
             ];
 
             if (!isset($templates[$type]))

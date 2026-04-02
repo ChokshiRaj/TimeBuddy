@@ -27,16 +27,27 @@ class ReportService
     // ══════════════════════════════════════════════════════════════
     private function stream(string $html, string $filename): void
     {
+        // Increase memory limit for large reports
+        ini_set('memory_limit', '1024M');
+        set_time_limit(300); // 5 minutes
+
         $options = new Options();
         $options->set('isRemoteEnabled', true);
+        $options->set('isHtml5ParserEnabled', true);
         $options->set('defaultFont', 'DejaVu Sans');
         $options->set('isPhpEnabled', false);
 
         $pdf = new Dompdf($options);
         $pdf->setPaper('A4', 'portrait');
         $pdf->loadHtml($html, 'UTF-8');
-        $pdf->render();
-        $pdf->stream($filename, ['Attachment' => true]);
+        try {
+            $pdf->render();
+            if (ob_get_length()) ob_clean();
+            $pdf->stream($filename, ['Attachment' => true]);
+        } catch (Exception $e) {
+            error_log("Report Generation Error: " . $e->getMessage());
+            die("Error rendering document. Please try again or contact support.");
+        }
         exit();
     }
 
@@ -567,13 +578,15 @@ HTML;
             $alt = !$alt;
             $netP = (float)$p['revenue'] - (float)$p['refunded'];
             $rate = $p['bookings'] > 0 ? round(($p['completed'] / $p['bookings']) * 100) : 0;
+            $rateColor = $rate >= 70 ? '#10b981' : ($rate >= 40 ? '#f59e0b' : '#ef4444');
+
             $tableRows .= "<tr class='{$rowClass}'>
-              <td>" . ($i + 1) . "</td>
+              <td class='mono'>" . ($i + 1) . "</td>
               <td class='bold'>" . htmlspecialchars($p['business_name'] ?: $p['provider']) . "</td>
               <td class='right'>{$p['bookings']}</td>
               <td class='right' style='color:#10b981;'>{$p['completed']}</td>
               <td class='right' style='color:#ef4444;'>{$p['cancelled']}</td>
-              <td class='right'>{$rate}%</td>
+              <td class='right' style='color:{$rateColor}; font-weight:700;'>{$rate}%</td>
               <td class='right'>{$cur}" . number_format((float)$p['revenue'], 2) . "</td>
               <td class='right' style='color:#ef4444;'>" . ((float)$p['refunded'] > 0 ? "-{$cur}" . number_format((float)$p['refunded'], 2) : '—') . "</td>
               <td class='right bold' style='color:#3b7d7a;'>{$cur}" . number_format($netP, 2) . "</td>
@@ -628,7 +641,7 @@ HTML;
             $rc = $rate >= 70 ? '#10b981' : ($rate >= 40 ? '#f59e0b' : '#ef4444');
             $stars = str_repeat('★', round((float)$r['avg_rating'])) . str_repeat('☆', 5 - round((float)$r['avg_rating']));
             $tableRows .= "<tr class='{$rowClass}'>
-              <td>" . ($i + 1) . "</td>
+              <td class='mono'>" . ($i + 1) . "</td>
               <td class='bold'>" . htmlspecialchars($r['business_name'] ?: $r['provider_name']) . "</td>
               <td>" . htmlspecialchars($r['provider_name']) . "</td>
               <td class='right'>{$r['total_bookings']}</td>
@@ -696,14 +709,14 @@ HTML;
 
         $tableRows = '';
         $alt = false;
-        foreach ($rows as $r) {
+        foreach ($rows as $i => $r) {
             $rowClass = $alt ? 'alt' : '';
             $alt = !$alt;
             $policy = $r['refund_policy_applied'] ?? '—';
             $pBadge = match($policy) { 'full' => 'badge-completed', 'partial' => 'badge-pending', 'none' => 'badge-cancelled', default => '' };
             $reason = $r['cancellation_reason'] ?: '—';
             $tableRows .= "<tr class='{$rowClass}'>
-              <td class='mono'>" . substr($r['refund_id'] ?: 'N/A', 0, 14) . "...</td>
+              <td class='mono'>" . ($i + 1) . "</td>
               <td class='bold'>" . htmlspecialchars($r['customer']) . "</td>
               <td>" . htmlspecialchars($r['provider']) . "</td>
               <td>" . htmlspecialchars($r['service_name']) . "</td>
@@ -711,7 +724,7 @@ HTML;
               <td class='right'>{$cur}" . number_format((float)$r['amount'], 2) . "</td>
               <td class='right bold' style='color:#ef4444;'>{$cur}" . number_format((float)$r['refund_amount'], 2) . "</td>
               <td><span class='badge {$pBadge}'>" . ucfirst($policy) . "</span></td>
-              <td style='font-size:9px;color:#64748b;'>" . htmlspecialchars(substr($reason, 0, 35)) . "</td>
+              <td style='font-size:9px;color:#64748b;'>" . htmlspecialchars(substr($reason, 0, 35)) . "...</td>
             </tr>";
         }
 

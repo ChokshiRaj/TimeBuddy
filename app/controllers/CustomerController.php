@@ -44,8 +44,10 @@ class CustomerController extends Controller
                 }
             }
 
+            $fullName = trim(($_POST['first_name'] ?? '') . ' ' . ($_POST['last_name'] ?? ''));
+            
             $data = [
-                'full_name' => $_POST['full_name'],
+                'full_name' => $fullName,
                 'first_name' => $_POST['first_name'],
                 'last_name' => $_POST['last_name'],
                 'mobile_number' => $_POST['mobile_number'],
@@ -58,7 +60,7 @@ class CustomerController extends Controller
             ];
 
             if ($userModel->updateCustomerProfile($userId, $data)) {
-                $_SESSION['full_name'] = $data['full_name'];
+                $_SESSION['full_name'] = $fullName;
                 $_SESSION['success'] = "Profile updated successfully!";
             } else {
                 $_SESSION['error'] = "Failed to update profile.";
@@ -99,34 +101,50 @@ class CustomerController extends Controller
     {
         $userId = $_SESSION['user_id'];
         $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+        $filter = isset($_GET['filter']) ? $_GET['filter'] : 'all';
         $limit = 5;
         $offset = ($page - 1) * $limit;
 
         require_once 'app/models/Appointment.php';
         $appointmentModel = new Appointment();
-        $totalBookings = $appointmentModel->getCustomerBookingsCount($userId);
+
+        // Base query conditions
+        $where = "WHERE a.customer_id = ?";
+        $params = [$userId];
+
+        // Apply filters
+        if ($filter === 'today') {
+            $where .= " AND a.appointment_date = CURDATE()";
+        } elseif ($filter === 'upcoming') {
+            $where .= " AND a.appointment_date > CURDATE() AND a.status != 'cancelled'";
+        } elseif ($filter === 'completed') {
+            $where .= " AND a.status = 'completed'";
+        }
+
+        // Get total count for filtered results
+        $countQuery = "SELECT COUNT(*) FROM appointments a " . $where;
+        $countStmt = $this->db->prepare($countQuery);
+        $countStmt->execute($params);
+        $totalBookings = (int) $countStmt->fetchColumn();
         $totalPages = ceil($totalBookings / $limit);
 
-        // Fetch appointments for this customer with pagination
+        // Fetch appointments for this customer with pagination and filter
         $query = "SELECT a.*, s.service_name, u.full_name as provider_name, p.business_name
                   FROM appointments a
                   JOIN services s ON a.service_id = s.id
                   JOIN users u ON a.provider_id = u.id
                   JOIN provider_profiles p ON u.id = p.user_id
-                  WHERE a.customer_id = ?
+                  " . $where . "
                   ORDER BY 
                     CASE 
                         WHEN a.appointment_date = CURDATE() THEN 1
                         WHEN a.appointment_date > CURDATE() THEN 2
                         ELSE 3
                     END ASC,
-                    CASE 
-                        WHEN a.appointment_date >= CURDATE() THEN a.appointment_date 
-                        ELSE '9999-12-31' 
-                    END ASC,
-                    a.appointment_date DESC,
+                    a.appointment_date ASC,
                     a.start_time ASC
                   LIMIT ? OFFSET ?";
+        
         $stmt = $this->db->prepare($query);
         $stmt->bindValue(1, $userId, PDO::PARAM_INT);
         $stmt->bindValue(2, $limit, PDO::PARAM_INT);
@@ -149,7 +167,8 @@ class CustomerController extends Controller
         $this->view('customer/bookings', [
             'bookings' => $bookings,
             'currentPage' => $page,
-            'totalPages' => $totalPages
+            'totalPages' => $totalPages,
+            'activeFilter' => $filter
         ]);
     }
 

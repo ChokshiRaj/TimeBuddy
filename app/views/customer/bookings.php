@@ -299,6 +299,11 @@
             color: #6b21a8;
         }
 
+        .pay-forfeited {
+            background: #fff1f2;
+            color: #991b1b;
+        }
+
         /* ── Buttons ──────────────────────────────────────────────────── */
         .btn-new {
             background: #3b7d7a;
@@ -562,6 +567,47 @@
             width: auto;
             padding: 0 16px;
         }
+
+        /* ── Filter Chips ─────────────────────────────────────────────── */
+        .filter-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+
+        .filter-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-chip {
+            padding: 8px 20px;
+            border-radius: 100px;
+            background: #fff;
+            border: 1.5px solid #e2e8f0;
+            color: #64748b;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            text-decoration: none !important;
+        }
+
+        .filter-chip:hover {
+            border-color: #3b7d7a;
+            color: #3b7d7a;
+            background: #f0fdfc;
+        }
+
+        .filter-chip.active {
+            background: #3b7d7a;
+            color: #fff;
+            border-color: #3b7d7a;
+            box-shadow: 0 4px 12px rgba(59, 125, 122, 0.2);
+        }
     </style>
 </head>
 
@@ -596,6 +642,14 @@
 
         <div class="row">
             <div class="col-md-10 col-md-offset-1">
+                <!-- Filter Chips -->
+                <div class="filter-container">
+                    <a href="?filter=all" class="filter-chip <?= ($activeFilter === 'all') ? 'active' : '' ?>">All Bookings</a>
+                    <a href="?filter=today" class="filter-chip <?= ($activeFilter === 'today') ? 'active' : '' ?>">Today</a>
+                    <a href="?filter=upcoming" class="filter-chip <?= ($activeFilter === 'upcoming') ? 'active' : '' ?>">Upcoming</a>
+                    <a href="?filter=completed" class="filter-chip <?= ($activeFilter === 'completed') ? 'active' : '' ?>">Completed</a>
+                </div>
+
                 <?php if (empty($bookings)): ?>
                     <div class="empty-view">
                         <i class="fas fa-calendar-times" style="font-size: 50px; color: #cbd5e1; margin-bottom: 20px;"></i>
@@ -624,10 +678,6 @@
                                                 <?php elseif ($b['payment_status'] === 'partially_paid'): ?>
                                                     <i class="fas fa-hourglass-half"></i> Deposit Paid
                                                 <?php endif; ?>
-                                            </span>
-                                        <?php elseif ($b['payment_status'] === 'refunded'): ?>
-                                            <span class="pay-badge pay-refunded">
-                                                <i class="fas fa-undo"></i> Refunded
                                             </span>
                                         <?php elseif ($b['payment_status'] === 'unpaid'): ?>
                                             <span class="pay-badge pay-unpaid">
@@ -703,7 +753,7 @@
                     <?php if ($totalPages > 1): ?>
                         <div class="pagination-container">
                             <?php if ($currentPage > 1): ?>
-                                <a href="?page=<?= $currentPage - 1 ?>" class="pg-btn wide">
+                                <a href="?page=<?= $currentPage - 1 ?>&filter=<?= $activeFilter ?>" class="pg-btn wide">
                                     <i class="fas fa-chevron-left" style="margin-right: 6px;"></i> Prev
                                 </a>
                             <?php else: ?>
@@ -714,13 +764,13 @@
                             $start = max(1, $currentPage - 2);
                             $end = min($totalPages, $currentPage + 2);
                             for ($i = $start; $i <= $end; $i++): ?>
-                                <a href="?page=<?= $i ?>" class="pg-btn <?= ($i == $currentPage) ? 'active' : '' ?>">
+                                <a href="?page=<?= $i ?>&filter=<?= $activeFilter ?>" class="pg-btn <?= ($i == $currentPage) ? 'active' : '' ?>">
                                     <?= $i ?>
                                 </a>
                             <?php endfor; ?>
 
                             <?php if ($currentPage < $totalPages): ?>
-                                <a href="?page=<?= $currentPage + 1 ?>" class="pg-btn wide">
+                                <a href="?page=<?= $currentPage + 1 ?>&filter=<?= $activeFilter ?>" class="pg-btn wide">
                                     Next <i class="fas fa-chevron-right" style="margin-left: 6px;"></i>
                                 </a>
                             <?php else: ?>
@@ -738,7 +788,7 @@
     <div class="modal fade" id="detailsModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content"
-                style="border-radius: 16px; border: none; box-shadow: 0 20px 60px rgba(0,0,0,0.15);">
+                style="border-radius: 4px; border: none; box-shadow: 0 20px 60px rgba(0,0,0,0.15);">
                 <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 22px 25px;">
                     <button type="button" class="close" data-dismiss="modal"
                         style="opacity: 0.5; font-size: 24px;">&times;</button>
@@ -756,7 +806,7 @@
     <div class="modal fade" id="cancelModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content"
-                style="border-radius: 16px; border: none; box-shadow: 0 20px 60px rgba(0,0,0,0.15);">
+                style="border-radius: 4px; border: none; box-shadow: 0 20px 60px rgba(0,0,0,0.15);">
                 <form action="<?= BASE_URL ?>/customer/cancelAppointment" method="POST">
                     <?= csrfTokenInput() ?>
                     <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 22px 25px;">
@@ -816,7 +866,7 @@
     <!-- ─── REVIEW MODAL ────────────────────────────────────────────────── -->
     <div class="modal fade" id="reviewModal" tabindex="-1">
         <div class="modal-dialog">
-            <div class="modal-content" style="border-radius: 16px; border: none;">
+            <div class="modal-content" style="border-radius: 4px; border: none;">
                 <form action="<?= BASE_URL ?>/customer/addReview" method="POST">
                     <?= csrfTokenInput() ?>
                     <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 22px 25px;">
@@ -866,7 +916,7 @@
     <!-- ─── VIEW MY REVIEW MODAL ────────────────────────────────────────── -->
     <div class="modal fade" id="viewReviewModal" tabindex="-1">
         <div class="modal-dialog">
-            <div class="modal-content" style="border-radius: 16px; border: none;">
+            <div class="modal-content" style="border-radius: 4px; border: none;">
                 <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 22px 25px;">
                     <button type="button" class="close" data-dismiss="modal"
                         style="opacity: 0.5; font-size: 24px;">&times;</button>
@@ -908,9 +958,9 @@
                     return;
                 }
 
-                // Payment badge
+                // Payment badge - only show if NOT cancelled
                 let payBadge = '';
-                if (data.advance_paid > 0) {
+                if (data.status !== 'cancelled' && data.advance_paid > 0) {
                     const payLabels = {
                         'paid': '<span class="pay-badge pay-paid"><i class="fas fa-check-circle"></i> Fully Paid</span>',
                         'partially_paid': '<span class="pay-badge pay-partially_paid"><i class="fas fa-hourglass-half"></i> Deposit Paid (₹' + parseFloat(data.advance_paid).toFixed(2) + ')</span>',
@@ -979,7 +1029,7 @@
                         </div>`;
                     })() : ''}
 
-                    ${data.payment_status === 'refunded' ? (() => {
+                    ${(data.payment_status === 'refunded' || data.payment_status === 'forfeited') ? (() => {
                         const refundAmount = parseFloat(data.refund_amount || 0);
                         if (refundAmount > 0) {
                             return `<div class="refund-info-card">

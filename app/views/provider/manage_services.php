@@ -89,12 +89,15 @@
             <div class="alert alert-success alert-dismissible" role="alert" style="margin-top: 20px;">
                 <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
                 <?php
-                if ($_GET['success'] == 'deleted')
+                if ($_GET['success'] == 'deleted') {
                     echo '<i class="glyphicon glyphicon-ok"></i> Service deleted successfully.';
-                if ($_GET['success'] == 'updated')
+                } elseif ($_GET['success'] == 'updated') {
                     echo '<i class="glyphicon glyphicon-ok"></i> Service updated successfully.';
-                if ($_GET['success'] == 'service_added')
+                } elseif ($_GET['success'] == 'added' || $_GET['success'] == 'service_added' || $_GET['success'] == '1') {
                     echo '<i class="glyphicon glyphicon-ok"></i> Service added successfully.';
+                } else {
+                    echo '<i class="glyphicon glyphicon-ok"></i> Action completed successfully.';
+                }
                 ?>
             </div>
         <?php endif; ?>

@@ -332,13 +332,15 @@ class PaymentController extends Controller
                        cust.full_name  as customer_name,  cust.email  as customer_email,
                        prov.full_name  as provider_name,  prov.email  as provider_email,
                        prov.id         as provider_user_id,
-                       p.business_name, ps.auto_confirm
+                       p.business_name, p.address as business_address, 
+                       ps.auto_confirm, sm.name as mode_name
                 FROM appointments a
                 JOIN services s         ON a.service_id   = s.id
                 JOIN users cust         ON a.customer_id  = cust.id
                 JOIN users prov         ON a.provider_id  = prov.id
                 JOIN provider_profiles p ON prov.id       = p.user_id
                 LEFT JOIN provider_settings ps ON prov.id  = ps.provider_id
+                LEFT JOIN service_modes     sm ON a.selected_mode_id = sm.id
                 WHERE a.id = ?
             ");
             $stmtAppInfo->execute([$appId]);
@@ -392,11 +394,14 @@ class PaymentController extends Controller
                         'customer_name' => $info['customer_name'],
                         'provider_name' => $info['provider_name'],
                         'service_name' => $info['service_name'],
+                        'service_mode' => $info['mode_name'],
+                        'address' => ($info['selected_mode_id'] == 2) ? $info['service_address'] : $info['business_address'],
                         'date' => date('d M, Y', strtotime($info['appointment_date'])),
                         'time' => date('h:i A', strtotime($info['start_time'])),
                         'site_name' => getSetting('site_name') ?: 'TimeBuddy',
                         'dashboard_url' => url('/customer/bookings'),
                         'year' => date('Y'),
+                        'login_url' => url('/auth/login')
                     ];
                     $mail->sendTemplate('booking_confirmed', $info['customer_email'], $emailData, $attachment);
                     $emailData['name'] = $info['provider_name'];
@@ -468,7 +473,7 @@ class PaymentController extends Controller
                 $policyApplied = 'full';
             } else {
                 $stmtApp = $this->db->prepare("
-                    SELECT appointment_date, start_time, provider_id FROM appointments WHERE id = ?
+                    SELECT appointment_date, start_time, provider_id, created_at FROM appointments WHERE id = ?
                 ");
                 $stmtApp->execute([$appointmentId]);
                 $apptData = $stmtApp->fetch(PDO::FETCH_ASSOC);
@@ -479,7 +484,15 @@ class PaymentController extends Controller
                 $stmtPolicy->execute([$apptData['provider_id']]);
                 $providerPolicy = $stmtPolicy->fetchColumn() ?: 'standard';
 
-                if ($providerPolicy === 'flexible') {
+                // --- 30 MINUTE GRACE PERIOD ---
+                $bookingTime = strtotime($apptData['created_at']);
+                $minutesSinceBooking = (time() - $bookingTime) / 60;
+                
+                if ($minutesSinceBooking <= 30) {
+                    // Within 30 minutes of booking → Full refund regardless of policy
+                    $refundAmount = $paidAmount;
+                    $policyApplied = 'grace_period';
+                } elseif ($providerPolicy === 'flexible') {
                     $refundAmount = $paidAmount;
                     $policyApplied = 'full';
                 } elseif ($providerPolicy === 'strict') {
@@ -506,17 +519,18 @@ class PaymentController extends Controller
                 }
             }
 
-            // ── No refund case — skip Razorpay API call ─────────────────
+            // ── No refund case — flag as forfeited ──────────────────────
             if ($refundAmount <= 0) {
+                // If it's $0 refund, we mark it as forfeited so 'REFUNDED' badge doesn't show
                 $this->db->prepare("
                     UPDATE payments
-                    SET status = 'refunded', refund_amount = 0, refund_policy_applied = 'none'
+                    SET status = 'forfeited', refund_amount = 0, refund_policy_applied = 'none'
                     WHERE id = ?
                 ")->execute([$payment['id']]);
 
                 $this->db->prepare("
                     UPDATE appointments 
-                    SET payment_status = 'refunded'
+                    SET payment_status = 'forfeited'
                     WHERE id = ?
                 ")->execute([$appointmentId]);
 
@@ -524,7 +538,7 @@ class PaymentController extends Controller
                     'success' => true,
                     'refund_amount' => 0,
                     'policy_applied' => 'none',
-                    'message' => 'Appointment marked as non-refundable per policy.',
+                    'message' => 'Appointment marked as forfeited (non-refundable) per policy.',
                 ];
             }
 

@@ -423,6 +423,6 @@ class Appointment extends Model
         $sql = "SELECT status, COUNT(*) as count FROM appointments WHERE provider_id = :pid GROUP BY status";
         $stmt = $this->db->prepare($sql);
         $stmt->execute(['pid' => $providerId]);
-        return $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }

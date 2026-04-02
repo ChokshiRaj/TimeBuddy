@@ -229,7 +229,7 @@
                             <div class="form-group">
                                 <label>Phone Number</label>
                                 <input type="tel" name="phone_number" id="phone_number" class="form-control"
-                                    placeholder="10 Digit Number">
+                                    placeholder="10 Digit Number" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
                                 <span class="error-msg" id="phone_err">Enter a valid 10-digit number</span>
                             </div>
                         </div>
