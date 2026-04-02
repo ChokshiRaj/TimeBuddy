@@ -16,32 +16,6 @@ class HomeController extends Controller
 
     public function joinAsProvider()
     {
-<<<<<<< HEAD
-        $userModel = new User();
-        $appointmentModel = new Appointment();
-        $reviewModel = new Review();
-
-        // Stats for the provider landing page
-        $stmt = $this->db->prepare("SELECT COUNT(*) FROM users WHERE role = 'provider' AND status = 'active'");
-        $stmt->execute();
-        $providerCount = $stmt->fetchColumn();
-
-        $stmt = $this->db->prepare("SELECT COUNT(*) FROM appointments");
-        $stmt->execute();
-        $appointmentCount = $stmt->fetchColumn();
-
-        $stmt = $this->db->prepare("SELECT AVG(rating) FROM reviews WHERE status = 'approved'");
-        $stmt->execute();
-        $avgRating = round($stmt->fetchColumn() ?: 4.8, 1);
-
-        $data = [
-            'provider_count' => $providerCount,
-            'appointment_count' => $appointmentCount,
-            'avg_rating' => $avgRating
-        ];
-
-        $this->view('provider_landing', $data);
-=======
         // Fetch Real Statistics from the system
         $stats = [];
 
@@ -62,7 +36,6 @@ class HomeController extends Controller
         $stats['avg_rating'] = round($stmt->fetchColumn() ?: 5.0, 1);
 
         $this->view('provider_landing', $stats);
->>>>>>> bdc669a8a5c332763ddbfa28175760f80e9763a1
     }
 
     public function terms()

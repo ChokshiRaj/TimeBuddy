@@ -256,15 +256,6 @@ class ProviderController extends Controller
             $userModel = new User();
             $profile = $userModel->getProfile($_SESSION['user_id']);
 
-<<<<<<< HEAD
-            // Basic Server-side Validation
-            $name = trim($_POST['service_name'] ?? '');
-            $duration = intval($_POST['duration'] ?? 0);
-            $price = floatval($_POST['price'] ?? 0);
-
-            if (strlen($name) < 3 || $duration <= 0 || $price <= 0) {
-                header('Location: ' . BASE_URL . '/provider/addService?error=invalid_data');
-=======
             $errors = [];
             $serviceName = trim($_POST['service_name']);
             $description = trim($_POST['description']);
@@ -308,23 +299,13 @@ class ProviderController extends Controller
                 $_SESSION['form_errors'] = $errors;
                 $_SESSION['old_input'] = $_POST;
                 header('Location: ' . BASE_URL . '/provider/addService');
->>>>>>> bdc669a8a5c332763ddbfa28175760f80e9763a1
                 exit();
             }
 
             // Handle Image Uploads
-<<<<<<< HEAD
-            $imagePath = null;
-            $imagePath2 = null;
-            $imagePath3 = null;
-            $targetDir = "assets/uploads/services/";
-            if (!is_dir($targetDir))
-                mkdir($targetDir, 0777, true);
-=======
             $imagePath = null; $imagePath2 = null; $imagePath3 = null;
             $targetDir = "assets/uploads/services/";
             if (!is_dir($targetDir)) mkdir($targetDir, 0777, true);
->>>>>>> bdc669a8a5c332763ddbfa28175760f80e9763a1
 
             if (!empty($_FILES['service_image']['name'])) {
                 $fileName = time() . '_1_' . basename($_FILES["service_image"]["name"]);
@@ -404,22 +385,6 @@ class ProviderController extends Controller
             $profile = $userModel->getProfile($_SESSION['user_id']);
             $id = $_POST['id'];
 
-<<<<<<< HEAD
-            // Basic Server-side Validation
-            $name = trim($_POST['service_name'] ?? '');
-            $duration = intval($_POST['duration'] ?? 0);
-            $price = floatval($_POST['price'] ?? 0);
-
-            if (strlen($name) < 3 || $duration <= 0 || $price <= 0) {
-                header('Location: ' . BASE_URL . '/provider/editService/' . $id . '?error=invalid_data');
-                exit();
-            }
-
-            // Handle Image Uploads if provided
-            $imagePath = null;
-            $imagePath2 = null;
-            $imagePath3 = null;
-=======
             $errors = [];
             $serviceName = trim($_POST['service_name']);
             $description = trim($_POST['description']);
@@ -447,7 +412,6 @@ class ProviderController extends Controller
             }
 
             $imagePath = null; $imagePath2 = null; $imagePath3 = null;
->>>>>>> bdc669a8a5c332763ddbfa28175760f80e9763a1
             $targetDir = "assets/uploads/services/";
             if (!is_dir($targetDir)) mkdir($targetDir, 0777, true);
 

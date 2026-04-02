@@ -119,6 +119,23 @@ try {
     $timezone = $stmt->fetchColumn() ?: 'UTC';
     date_default_timezone_set($timezone);
 
+    // --- NEW: Passive Reminder Engine Trigger ---
+    // This allows reminders to work without a Task Scheduler/Cron Job.
+    // It runs once every 30 minutes when any user visits any page.
+    $lastRunFile = __DIR__ . '/tmp/last_run.txt';
+    if (!is_dir(__DIR__ . '/tmp')) mkdir(__DIR__ . '/tmp', 0777, true);
+    
+    $lastRun = file_exists($lastRunFile) ? file_get_contents($lastRunFile) : '2000-01-01 00:00:00';
+    if ((time() - strtotime($lastRun)) > 1800) { // 30 minutes
+        try {
+            $reminderEngine = new ReminderEngine();
+            $reminderEngine->run();
+            file_put_contents($lastRunFile, date('Y-m-d H:i:s'));
+        } catch (Throwable $e) {
+            // Silently ignore to prevent user-facing errors
+        }
+    }
+
 } catch (Throwable $e) {
     error_log("Database Error: " . $e->getMessage());
 }
