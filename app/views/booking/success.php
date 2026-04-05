@@ -653,7 +653,7 @@
                 class="btn-action btn-filled" download>
                 <i class="fa fa-file-invoice"></i> Download Official Receipt
             </a>
-            <a href="<?= url('/booking/syncToGoogleCalendar/' . $service['id']) ?>" class="btn-action btn-outline">
+            <a href="https://calendar.google.com/calendar" target="_blank" class="btn-action btn-outline">
                 <i class="fa fa-calendar-check"></i> Sync to Google Calendar
             </a>
         </div>
