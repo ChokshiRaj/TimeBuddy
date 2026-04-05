@@ -320,6 +320,12 @@
             display: none;
         }
 
+        .has-error .form-control {
+            border-color: #ef4444 !important;
+            background-color: #fffafb !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+        }
+
         .address-search-wrapper {
             position: relative;
             margin-bottom: 5px;
@@ -416,26 +422,33 @@
                         <div class="card-body-padding">
                             <div class="row">
                                 <div class="col-md-6 mb-4" style="margin-bottom: 20px;">
-                                    <label class="form-label">Professional Full Name</label>
-                                    <input type="text" name="full_name" id="full_name" class="form-control"
-                                        value="<?= htmlspecialchars($profile['full_name']) ?>" required>
-                                    <span class="error-text" id="full_name_error">Minimum 3 characters required</span>
+                                    <div class="form-group">
+                                        <label class="form-label">Professional Full Name</label>
+                                        <input type="text" name="full_name" id="full_name" class="form-control"
+                                            value="<?= htmlspecialchars($profile['full_name']) ?>" required>
+                                        <span class="error-text" id="full_name_error">Minimum 3 characters required</span>
+                                    </div>
                                 </div>
                                 <div class="col-md-6 mb-4" style="margin-bottom: 20px;">
-                                    <label class="form-label">Business/Brand Name</label>
-                                    <input type="text" name="business_name" id="business_name" class="form-control"
-                                        value="<?= htmlspecialchars($profile['business_name']) ?>" required>
-                                    <span class="error-text" id="business_name_error">Minimum 3 characters
-                                        required</span>
+                                    <div class="form-group">
+                                        <label class="form-label">Business/Brand Name</label>
+                                        <input type="text" name="business_name" id="business_name" class="form-control"
+                                            value="<?= htmlspecialchars($profile['business_name']) ?>" required>
+                                        <span class="error-text" id="business_name_error">Minimum 3 characters
+                                            required</span>
+                                    </div>
                                 </div>
                             </div>
 
                             <div class="row">
                                 <div class="col-md-6 mb-4" style="margin-bottom: 20px;">
-                                    <label class="form-label">Contact Phone</label>
-                                    <input type="tel" name="phone_number" class="form-control"
-                                        value="<?= htmlspecialchars($profile['phone_number']) ?>"
-                                        placeholder="10 Digit Number" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');" required>
+                                    <div class="form-group">
+                                        <label class="form-label">Contact Phone</label>
+                                        <input type="tel" name="phone_number" id="phone_number" class="form-control"
+                                            value="<?= htmlspecialchars($profile['phone_number']) ?>"
+                                            placeholder="10 Digit Number" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');" required>
+                                        <span class="error-text" id="phone_error">Valid 10-digit phone number is required</span>
+                                    </div>
                                 </div>
                                 <div class="col-md-6 mb-4" style="margin-bottom: 20px;">
                                     <label class="form-label">Experience (Years)</label>
@@ -468,12 +481,15 @@
                                 <span>Location Management</span>
                             </div>
 
-                            <label class="form-label">Full Business Address</label>
-                            <div class="address-search-wrapper">
-                                <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                                <input type="text" name="address" id="addressInput" class="form-control premium-search"
-                                    placeholder="Enter your business address..."
-                                    value="<?= htmlspecialchars($profile['address']) ?>" required>
+                            <div class="form-group">
+                                <label class="form-label">Full Business Address</label>
+                                <div class="address-search-wrapper">
+                                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                                    <input type="text" name="address" id="addressInput" class="form-control premium-search"
+                                        placeholder="Enter your business address..."
+                                        value="<?= htmlspecialchars($profile['address']) ?>" required>
+                                </div>
+                                <span class="error-text" id="address_error">Business address is required</span>
                             </div>
 
                             <div class=" row mt-4" style="margin-top: 20px;">
@@ -524,55 +540,63 @@
 
                             <div class="row">
                                 <div class="col-md-6" style="margin-bottom: 20px;">
-                                    <label class="form-label">Business Website</label>
-                                    <div style="position: relative;">
-                                        <i class="fa-solid fa-globe"
-                                            style="position: absolute; left: 12px; top: 14px; color: #94a3b8;"></i>
-                                        <input type="url" name="website_link" id="website_link" class="form-control"
-                                            style="padding-left: 36px;"
-                                            value="<?= htmlspecialchars($profile['website_link'] ?? '') ?>"
-                                            placeholder="https://yourwebsite.com">
+                                    <div class="form-group">
+                                        <label class="form-label">Business Website</label>
+                                        <div style="position: relative;">
+                                            <i class="fa-solid fa-globe"
+                                                style="position: absolute; left: 12px; top: 14px; color: #94a3b8;"></i>
+                                            <input type="url" name="website_link" id="website_link" class="form-control"
+                                                style="padding-left: 36px;"
+                                                value="<?= htmlspecialchars($profile['website_link'] ?? '') ?>"
+                                                placeholder="https://yourwebsite.com">
+                                        </div>
+                                        <span class="error-text" id="website_error">Invalid URL</span>
                                     </div>
-                                    <span class="error-text" id="website_error">Invalid URL</span>
                                 </div>
                                 <div class="col-md-6" style="margin-bottom: 20px;">
-                                    <label class="form-label">Instagram</label>
-                                    <div style="position: relative;">
-                                        <i class="fa-brands fa-instagram"
-                                            style="position: absolute; left: 12px; top: 14px; color: #94a3b8;"></i>
-                                        <input type="url" name="instagram_link" id="instagram_link" class="form-control"
-                                            style="padding-left: 36px;"
-                                            value="<?= htmlspecialchars($profile['instagram_link'] ?? '') ?>"
-                                            placeholder="https://instagram.com/handle">
+                                    <div class="form-group">
+                                        <label class="form-label">Instagram</label>
+                                        <div style="position: relative;">
+                                            <i class="fa-brands fa-instagram"
+                                                style="position: absolute; left: 12px; top: 14px; color: #94a3b8;"></i>
+                                            <input type="url" name="instagram_link" id="instagram_link" class="form-control"
+                                                style="padding-left: 36px;"
+                                                value="<?= htmlspecialchars($profile['instagram_link'] ?? '') ?>"
+                                                placeholder="https://instagram.com/handle">
+                                        </div>
+                                        <span class="error-text" id="instagram_error">Invalid URL</span>
                                     </div>
-                                    <span class="error-text" id="instagram_error">Invalid URL</span>
                                 </div>
                             </div>
 
                             <div class="row">
                                 <div class="col-md-6" style="margin-bottom: 20px;">
-                                    <label class="form-label">Facebook</label>
-                                    <div style="position: relative;">
-                                        <i class="fa-brands fa-facebook"
-                                            style="position: absolute; left: 12px; top: 14px; color: #94a3b8;"></i>
-                                        <input type="url" name="facebook_link" id="facebook_link" class="form-control"
-                                            style="padding-left: 36px;"
-                                            value="<?= htmlspecialchars($profile['facebook_link'] ?? '') ?>"
-                                            placeholder="https://facebook.com/page">
+                                    <div class="form-group">
+                                        <label class="form-label">Facebook</label>
+                                        <div style="position: relative;">
+                                            <i class="fa-brands fa-facebook"
+                                                style="position: absolute; left: 12px; top: 14px; color: #94a3b8;"></i>
+                                            <input type="url" name="facebook_link" id="facebook_link" class="form-control"
+                                                style="padding-left: 36px;"
+                                                value="<?= htmlspecialchars($profile['facebook_link'] ?? '') ?>"
+                                                placeholder="https://facebook.com/page">
+                                        </div>
+                                        <span class="error-text" id="facebook_error">Invalid URL</span>
                                     </div>
-                                    <span class="error-text" id="facebook_error">Invalid URL</span>
                                 </div>
                                 <div class="col-md-6" style="margin-bottom: 20px;">
-                                    <label class="form-label">Twitter (X)</label>
-                                    <div style="position: relative;">
-                                        <i class="fa-brands fa-x-twitter"
-                                            style="position: absolute; left: 12px; top: 14px; color: #94a3b8;"></i>
-                                        <input type="url" name="twitter_link" id="twitter_link" class="form-control"
-                                            style="padding-left: 36px;"
-                                            value="<?= htmlspecialchars($profile['twitter_link'] ?? '') ?>"
-                                            placeholder="https://twitter.com/handle">
+                                    <div class="form-group">
+                                        <label class="form-label">Twitter (X)</label>
+                                        <div style="position: relative;">
+                                            <i class="fa-brands fa-x-twitter"
+                                                style="position: absolute; left: 12px; top: 14px; color: #94a3b8;"></i>
+                                            <input type="url" name="twitter_link" id="twitter_link" class="form-control"
+                                                style="padding-left: 36px;"
+                                                value="<?= htmlspecialchars($profile['twitter_link'] ?? '') ?>"
+                                                placeholder="https://twitter.com/handle">
+                                        </div>
+                                        <span class="error-text" id="twitter_error">Invalid URL</span>
                                     </div>
-                                    <span class="error-text" id="twitter_error">Invalid URL</span>
                                 </div>
                             </div>
                         </div>
@@ -759,6 +783,22 @@
                     $('#business_name_error').show();
                 }
 
+                // Phone validation
+                const phoneInput = $('#phone_number');
+                if (!phoneInput.val() || phoneInput.val().length < 10) {
+                    isValid = false;
+                    phoneInput.closest('.form-group').addClass('has-error');
+                    $('#phone_error').show();
+                }
+
+                // Address validation
+                const addrInput = $('#addressInput');
+                if (!addrInput.val() || addrInput.val().trim() === "") {
+                    isValid = false;
+                    addrInput.closest('.form-group').addClass('has-error');
+                    $('#address_error').show();
+                }
+
                 // URL validation for social media links (if provided)
                 const urlRegex = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,10})([\/\w\.-]*)*(\?\S*)?(#\S*)?$/i;
 
@@ -798,10 +838,16 @@
                     e.preventDefault();
                     // Scroll to first error
                     $('html, body').animate({
-                        scrollTop: $('.has-error').first().offset().top - 100
+                        scrollTop: $('.has-error').first().offset().top - 120
                     }, 500);
                     return false;
                 }
+            });
+
+            // Auto-clear
+            $('.form-control').on('input change', function () {
+                $(this).closest('.form-group').removeClass('has-error');
+                $(this).closest('.form-group').find('.error-text').fadeOut();
             });
         });
 

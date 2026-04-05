@@ -243,6 +243,21 @@
             border-radius: 50%;
             flex-shrink: 0;
         }
+
+        /* Validation Styling */
+        .error-msg {
+            color: #ef4444;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .has-error .form-control-premium {
+            border-color: #ef4444 !important;
+            background-color: #fffafb !important;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1) !important;
+        }
     </style>
 </head>
 
@@ -413,6 +428,7 @@
                             <label class="form-label">Display Label</label>
                             <input type="text" name="label" class="form-control form-control-premium" required
                                 placeholder="e.g. ₹50 Booking Fee">
+                            <span class="error-msg">Label is required</span>
                         </div>
                         <div class="row">
                             <div class="col-md-6">
@@ -429,6 +445,7 @@
                                     <label class="form-label">Value</label>
                                     <input type="number" step="0.01" name="value"
                                         class="form-control form-control-premium" required placeholder="0.00">
+                                    <span class="error-msg">Value is required</span>
                                 </div>
                             </div>
                         </div>
@@ -458,6 +475,7 @@
                             <label class="form-label">Display Label</label>
                             <input type="text" name="label" id="edit-label" class="form-control form-control-premium"
                                 required>
+                            <span class="error-msg">Label is required</span>
                         </div>
                         <div class="row">
                             <div class="col-md-6">
@@ -475,6 +493,7 @@
                                     <label class="form-label">Value</label>
                                     <input type="number" step="0.01" name="value" id="edit-value"
                                         class="form-control form-control-premium" required>
+                                    <span class="error-msg">Value is required</span>
                                 </div>
                             </div>
                         </div>
@@ -492,13 +511,51 @@
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
 
     <script>
-        function openEditModal(btn) {
+         function openEditModal(btn) {
             document.getElementById('edit-id').value = btn.getAttribute('data-id');
             document.getElementById('edit-label').value = btn.getAttribute('data-label');
             document.getElementById('edit-type').value = btn.getAttribute('data-type');
             document.getElementById('edit-value').value = btn.getAttribute('data-value');
             $('#editOptionModal').modal('show');
         }
+
+        $(document).ready(function () {
+            // Form Validation
+            $('form').on('submit', function (e) {
+                if ($(this).attr('onclick') || $(this).find('[onclick]').length > 0) {
+                     // Check if it's a delete link or confirm form, skip if so
+                }
+                
+                let isValid = true;
+                const form = $(this);
+                
+                // Only validate if it has required fields
+                if(form.find('[required]').length === 0) return;
+
+                form.find('.form-group').removeClass('has-error');
+                form.find('.error-msg').hide();
+
+                form.find('[required]').each(function () {
+                    if (!$(this).val() || $(this).val().trim() === "") {
+                        isValid = false;
+                        $(this).closest('.form-group').addClass('has-error');
+                        $(this).closest('.form-group').find('.error-msg').fadeIn();
+                    }
+                });
+
+                if (!isValid) {
+                    e.preventDefault();
+                }
+            });
+
+            // Auto-clear
+            $('.form-control-premium').on('input change', function () {
+                if ($(this).val().trim() !== "") {
+                    $(this).closest('.form-group').removeClass('has-error');
+                    $(this).closest('.form-group').find('.error-msg').fadeOut();
+                }
+            });
+        });
     </script>
     <!-- Refund Policy Info Modal -->
     <div class="modal fade" id="refundPolicyModal" tabindex="-1" role="dialog">

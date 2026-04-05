@@ -614,6 +614,19 @@
             display: none;
         }
 
+        .has-error .wizard-input {
+            border-color: #ef4444 !important;
+            background-color: #fffafb !important;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 4px;
+            display: none;
+        }
+
         @media (max-width: 768px) {
             .wizard-page-wrapper {
                 margin: 0;
@@ -688,41 +701,42 @@
 
             .btn-wizard {
                 width: 100%;
-        .policy-modal-body {
-            padding: 14px 16px;
-        }
 
-        .policy-tier {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 13px;
-            color: #334155;
-            margin-bottom: 7px;
-            line-height: 1.4;
-        }
+                .policy-modal-body {
+                    padding: 14px 16px;
+                }
 
-        .tier-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
+                .policy-tier {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    font-size: 13px;
+                    color: #334155;
+                    margin-bottom: 7px;
+                    line-height: 1.4;
+                }
 
-        /* Small mobile tweaks */
-        @media (max-width: 480px) {
-            .step-title-main {
-                font-size: 16px;
-            }
+                .tier-dot {
+                    width: 8px;
+                    height: 8px;
+                    border-radius: 50%;
+                    flex-shrink: 0;
+                }
 
-            .wizard-header {
-                padding: 15px 20px;
-            }
+                /* Small mobile tweaks */
+                @media (max-width: 480px) {
+                    .step-title-main {
+                        font-size: 16px;
+                    }
 
-            .brand-logo {
-                font-size: 18px;
-            }
-        }
+                    .wizard-header {
+                        padding: 15px 20px;
+                    }
+
+                    .brand-logo {
+                        font-size: 18px;
+                    }
+                }
     </style>
 </head>
 
@@ -781,14 +795,21 @@
                         style="border-radius: 12px; margin-bottom: 30px; border: 1px solid #fee2e2; background: #fef2f2; color: #b91c1c; font-weight: 600; padding: 15px 20px; display: flex; align-items: center; gap: 12px;">
                         <i class="fa fa-exclamation-circle" style="font-size: 18px;"></i>
                         <span>
-                            <?php 
-                                    switch($_GET['error']) {
-                                        case 'slot_taken': echo "This slot was just booked by someone else. Please select a different time."; break;
-                                        case 'address_required': echo "An address is required for Home Service. Please go back to Step 2 and provide your details."; break;
-                                        case 'outside_hours': echo "Selected time is no longer available. Please select another slot."; break;
-                                        default: echo "Something went wrong. Please try again.";
-                                    }
-                                ?>
+                            <?php
+                            switch ($_GET['error']) {
+                                case 'slot_taken':
+                                    echo "This slot was just booked by someone else. Please select a different time.";
+                                    break;
+                                case 'address_required':
+                                    echo "An address is required for Home Service. Please go back to Step 2 and provide your details.";
+                                    break;
+                                case 'outside_hours':
+                                    echo "Selected time is no longer available. Please select another slot.";
+                                    break;
+                                default:
+                                    echo "Something went wrong. Please try again.";
+                            }
+                            ?>
                         </span>
                     </div>
                 <?php endif; ?>
@@ -832,22 +853,25 @@
                             </button>
                         </div>
 
-                        <?php 
-                            $modeNameLower = strtolower($service['mode_name'] ?? '');
-                            $isHybrid = ($service['service_mode_id'] == 3 || $modeNameLower == 'hybrid');
-                            $isHome = ($service['service_mode_id'] == 2 || strpos($modeNameLower, 'home') !== false);
+                        <?php
+                        $modeNameLower = strtolower($service['mode_name'] ?? '');
+                        $isHybrid = ($service['service_mode_id'] == 3 || $modeNameLower == 'hybrid');
+                        $isHome = ($service['service_mode_id'] == 2 || strpos($modeNameLower, 'home') !== false);
                         ?>
 
                         <?php if ($isHybrid): // Hybrid ?>
                             <div class="input-group-custom"
                                 style="margin-top: 20px; padding: 20px; background: #f8fafc; border-radius: 16px; border: 1px solid var(--border-color);">
-                                <label style="margin-bottom: 15px; display: block; font-size: 14px; color: var(--text-dark);">Choose Service Location</label>
+                                <label
+                                    style="margin-bottom: 15px; display: block; font-size: 14px; color: var(--text-dark);">Choose
+                                    Service Location</label>
                                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
                                     <label class="mode-select-card" style="margin: 0;">
                                         <input type="radio" name="selected_mode_id" value="1" checked
                                             onclick="toggleAddressRequirement(false)" style="display: none;">
                                         <div class="mode-card-content">
-                                            <i class="fa fa-building-o" style="font-size: 20px; color: var(--primary-blue); margin-bottom: 8px; display: block;"></i>
+                                            <i class="fa fa-building-o"
+                                                style="font-size: 20px; color: var(--primary-blue); margin-bottom: 8px; display: block;"></i>
                                             <span class="mode-card-title">Visit Office</span>
                                             <p class="mode-card-desc">At provider's location</p>
                                         </div>
@@ -856,7 +880,8 @@
                                         <input type="radio" name="selected_mode_id" value="2"
                                             onclick="toggleAddressRequirement(true)" style="display: none;">
                                         <div class="mode-card-content">
-                                            <i class="fa fa-home" style="font-size: 24px; color: var(--primary-blue); margin-bottom: 8px; display: block;"></i>
+                                            <i class="fa fa-home"
+                                                style="font-size: 24px; color: var(--primary-blue); margin-bottom: 8px; display: block;"></i>
                                             <span class="mode-card-title">Home Service</span>
                                             <p class="mode-card-desc">We come to you</p>
                                         </div>
@@ -868,6 +893,7 @@
                                     cursor: pointer;
                                     transition: all 0.2s;
                                 }
+
                                 .mode-card-content {
                                     padding: 15px;
                                     background: #fff;
@@ -875,10 +901,12 @@
                                     border-radius: 12px;
                                     text-align: center;
                                 }
-                                .mode-select-card input:checked + .mode-card-content {
+
+                                .mode-select-card input:checked+.mode-card-content {
                                     border-color: var(--primary-blue);
                                     background: #f0f9f9;
                                 }
+
                                 .mode-card-title {
                                     display: block;
                                     font-weight: 800;
@@ -886,6 +914,7 @@
                                     margin-bottom: 4px;
                                     color: var(--text-dark);
                                 }
+
                                 .mode-card-desc {
                                     font-size: 11px;
                                     color: var(--text-muted);
@@ -908,10 +937,11 @@
                                     <label>First Name <span style="color: #ef4444;">*</span></label>
                                     <div class="input-with-icon">
                                         <i class="fa fa-user"></i>
-                                        <input type="text" name="first_name" id="c_first_name" class="wizard-input"
+                                         <input type="text" name="first_name" id="c_first_name" class="wizard-input"
                                             placeholder="John"
                                             value="<?= htmlspecialchars($customer['first_name'] ?? '') ?>">
                                     </div>
+                                    <span class="error-msg">Please enter your first name</span>
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -923,6 +953,7 @@
                                             placeholder="Doe"
                                             value="<?= htmlspecialchars($customer['last_name'] ?? '') ?>">
                                     </div>
+                                    <span class="error-msg">Please enter your last name</span>
                                 </div>
                             </div>
                         </div>
@@ -946,8 +977,10 @@
                                         <i class="fa fa-phone"></i>
                                         <input type="tel" name="customer_phone" id="c_phone" class="wizard-input"
                                             placeholder="10 Digit Number"
-                                            value="<?= htmlspecialchars($customer['mobile_number'] ?? '') ?>" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                                            value="<?= htmlspecialchars($customer['mobile_number'] ?? '') ?>"
+                                            maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
                                     </div>
+                                    <span class="error-msg">Please enter a valid 10-digit phone number</span>
                                 </div>
                             </div>
                         </div>
@@ -960,6 +993,7 @@
                                         <input type="number" name="customer_age" id="c_age" class="wizard-input"
                                             placeholder="Years" value="<?= htmlspecialchars($customer['age'] ?? '') ?>">
                                     </div>
+                                    <span class="error-msg">Please enter your age</span>
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -974,6 +1008,7 @@
                                             <option value="other" <?= ($customer['gender'] ?? '') == 'other' ? 'selected' : '' ?>>Other</option>
                                         </select>
                                     </div>
+                                    <span class="error-msg">Please select your gender</span>
                                 </div>
                             </div>
                         </div>
@@ -986,6 +1021,7 @@
                                     placeholder="Street, Apartment, Locality"
                                     value="<?= htmlspecialchars($customer['address'] ?? '') ?>">
                             </div>
+                            <span class="error-msg">Full address is required for home service</span>
                         </div>
 
                         <div class="row">
@@ -998,6 +1034,7 @@
                                             placeholder="Your City"
                                             value="<?= htmlspecialchars($customer['city'] ?? '') ?>">
                                     </div>
+                                    <span class="error-msg">City is required</span>
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -1009,6 +1046,7 @@
                                             placeholder="6 Digits"
                                             value="<?= htmlspecialchars($customer['pincode'] ?? '') ?>">
                                     </div>
+                                    <span class="error-msg">Valid 6-digit pincode is required</span>
                                 </div>
                             </div>
                         </div>
@@ -1106,7 +1144,7 @@
                                                 style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px;">
                                                 <div>
                                                     <span class="d-val" style="font-size: 16px;">Total:
-                                                        <?= getSetting('currency') ?><?= number_format($service['price'], 2) ?></span>
+                                                        <?= getSetting('currency') ?>    <?= number_format($service['price'], 2) ?></span>
                                                 </div>
                                                 <?php if (!empty($service['advance_type']) && $service['advance_value'] > 0):
                                                     $adv = ($service['advance_type'] == 'fixed') ? (float) $service['advance_value'] : ((float) $service['price'] * (float) $service['advance_value'] / 100);
@@ -1114,11 +1152,11 @@
                                                     ?>
                                                     <div style="text-align: right;">
                                                         <div style="font-size: 12px; font-weight: 700; color: #15803d;">Advance:
-                                                            <?= getSetting('currency') ?>     <?= number_format($adv, 2) ?>
+                                                            <?= getSetting('currency') ?>         <?= number_format($adv, 2) ?>
                                                         </div>
                                                         <div style="font-size: 11px; font-weight: 600; color: #64748b;">
                                                             Remaining:
-                                                            <?= getSetting('currency') ?>    <?= number_format($rem, 2) ?>
+                                                            <?= getSetting('currency') ?>         <?= number_format($rem, 2) ?>
                                                         </div>
                                                     </div>
                                                 <?php endif; ?>
@@ -1126,12 +1164,17 @@
                                         </div>
                                     </div>
                                 <?php endif; ?>
-                                <div class="detail-item-confirm" style="grid-column: span 2; background: #fff; border: 1px dashed var(--border-color);">
-                                    <div style="flex-grow: 1; display: flex; justify-content: space-between; align-items: center;">
+                                <div class="detail-item-confirm"
+                                    style="grid-column: span 2; background: #fff; border: 1px dashed var(--border-color);">
+                                    <div
+                                        style="flex-grow: 1; display: flex; justify-content: space-between; align-items: center;">
                                         <div>
                                             <span class="d-label">Cancellation Policy</span>
-                                            <span class="d-val" style="text-transform: capitalize;"><?= htmlspecialchars($service['refund_policy'] ?: 'standard') ?> Policy</span>
-                                            <div style="font-size: 11px; color: #10b981; font-weight: 700; margin-top: 2px;">
+                                            <span class="d-val"
+                                                style="text-transform: capitalize;"><?= htmlspecialchars($service['refund_policy'] ?: 'standard') ?>
+                                                Policy</span>
+                                            <div
+                                                style="font-size: 11px; color: #10b981; font-weight: 700; margin-top: 2px;">
                                                 <i class="fa fa-clock-o"></i> 30-Min Grace Period Included
                                             </div>
                                         </div>
@@ -1209,7 +1252,9 @@
         <div class="legal-modal-content"
             style="background: #fff; margin: 8vh auto; padding: 25px 30px; border-radius: 4px; width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.2);">
             <h2 id="legalTitle" style="margin-bottom: 20px; font-weight: 800; font-size: 22px;"></h2>
-            <div id="legalBody" style="color: #4b5563; line-height: 1.7; white-space: pre-line; font-size: 14px; text-align: left;"></div>
+            <div id="legalBody"
+                style="color: #4b5563; line-height: 1.7; white-space: pre-line; font-size: 14px; text-align: left;">
+            </div>
             <button onclick="closeLegal()" class="btn-wizard btn-next-wizard"
                 style="margin-top: 20px; width: 100%; justify-content: center;">Close</button>
         </div>
@@ -1226,7 +1271,7 @@
         // Toggle address requirement visibility and indicator
         window.toggleAddressRequirement = function (isRequired) {
             const addressFields = [$('#c_address'), $('#c_city'), $('#c_pincode')];
-            
+
             addressFields.forEach(el => {
                 const label = el.closest('.input-group-custom').find('label');
                 if (isRequired) {
@@ -1277,11 +1322,21 @@
                     $('#c_pincode').val(profileData.pincode);
 
                     // Clear errors
-                    $('.wizard-input').removeClass('error');
+                    $('.input-group-custom').removeClass('has-error');
+                    $('.error-msg').hide();
                     $('#stepError').hide();
 
                     $(this).html('<i class="fa fa-check"></i> Data Fetched').addClass('btn-success').removeClass('btn-default');
                 }, 400);
+            });
+
+            // Auto-clear error on input
+            $(document).on('input change', '.wizard-input', function () {
+                $(this).closest('.input-group-custom').removeClass('has-error');
+                $(this).closest('.input-group-custom').find('.error-msg').fadeOut();
+                if ($('.input-group-custom.has-error').length === 0) {
+                    $('#stepError').hide();
+                }
             });
 
             // Auto-clear error on input
@@ -1313,25 +1368,42 @@
                 if (currentActiveStep < totalWizardSteps) navigateToStep(currentActiveStep + 1);
             });
 
-            function validateStep2() {
+             function validateStep2() {
                 let isValid = true;
                 const requiredFields = ['c_first_name', 'c_last_name', 'c_phone', 'c_age', 'c_gender', 'c_address', 'c_city', 'c_pincode'];
 
-                $('.wizard-input').removeClass('error');
+                $('.input-group-custom').removeClass('has-error');
+                $('.error-msg').hide();
                 $('#stepError').hide();
 
                 const selectedModeId = $('input[name="selected_mode_id"]:checked').val() || $('input[name="selected_mode_id"]').val();
-                
+
                 requiredFields.forEach(id => {
                     const el = $(`#${id}`);
-                    
+                    const group = el.closest('.input-group-custom');
+
                     // Specific Logic: Address fields are optional for Office Visit (1)
                     if (selectedModeId == '1') {
                         if (id === 'c_address' || id === 'c_city' || id === 'c_pincode') return;
                     }
 
                     if (!el.val() || el.val().trim() === "") {
-                        el.addClass('error');
+                        group.addClass('has-error');
+                        group.find('.error-msg').show();
+                        isValid = false;
+                    }
+                    
+                    // Extra validation for phone
+                    if (id === 'c_phone' && el.val() && el.val().length < 10) {
+                        group.addClass('has-error');
+                        group.find('.error-msg').text("Please enter a valid 10-digit phone number").show();
+                        isValid = false;
+                    }
+
+                    // Extra validation for pincode if home service
+                    if (id === 'c_pincode' && selectedModeId == '2' && el.val() && el.val().length < 6) {
+                        group.addClass('has-error');
+                        group.find('.error-msg').text("Valid 6-digit pincode is required").show();
                         isValid = false;
                     }
                 });
@@ -1342,6 +1414,9 @@
                 }
 
                 if (!isValid) {
+                    if (!$('#stepError').is(':visible') && $('.input-group-custom.has-error').length > 0) {
+                        $('#stepError').text("Please fix the highlighted errors in the form.").show();
+                    }
                     $('#stepError').fadeIn();
                     window.scrollTo({ top: $('#step-2').offset().top - 100, behavior: 'smooth' });
                 }
@@ -1441,7 +1516,7 @@
                 $('body').css('overflow', 'hidden');
             }
 
-            window.showRefundPolicy = function(type) {
+            window.showRefundPolicy = function (type) {
                 let title = "Refund Policy: " + type.charAt(0).toUpperCase() + type.slice(1);
                 let html = "";
 
@@ -1571,7 +1646,7 @@
                                 $.ajax({
                                     url: '<?= url("/payment/createOrder") ?>',
                                     method: 'POST',
-                                    data: { 
+                                    data: {
                                         appointment_id: response.appointment_id,
                                         csrf_token: $('input[name="csrf_token"]').val()
                                     },

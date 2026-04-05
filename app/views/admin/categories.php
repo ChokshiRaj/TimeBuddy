@@ -219,6 +219,21 @@
       transform: translateY(-1px);
       box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
     }
+
+    /* Validation Styling */
+    .error-msg {
+      color: #ef4444;
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .has-error .form-control-premium {
+      border-color: #ef4444 !important;
+      background-color: #fffafb !important;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1) !important;
+    }
   </style>
 </head>
 
@@ -315,7 +330,6 @@
             <tr>
               <th width="100">ID</th>
               <th>Mode Name</th>
-              <th>Description</th>
               <th class="text-right">Actions</th>
             </tr>
           </thead>
@@ -328,13 +342,9 @@
                       <?= htmlspecialchars($mode['name']) ?>
                     </span>
                   </td>
-                  <td><small
-                      style="color: #64748b; font-weight: 500;"><?= htmlspecialchars($mode['description'] ?? 'No description') ?></small>
-                  </td>
                   <td class="text-right">
                     <button class="btn-action btn-edit" data-id="<?= $mode['id'] ?>"
                       data-name="<?= htmlspecialchars($mode['name']) ?>"
-                      data-description="<?= htmlspecialchars($mode['description'] ?? '') ?>"
                       onclick="openEditModeModal(this)">
                       <i class="fa fa-pen"></i> Edit
                     </button>
@@ -377,6 +387,7 @@
             <div class="form-group">
               <label class="form-label">Category Name</label>
               <input type="text" name="name" class="form-control form-control-premium" required>
+              <span class="error-msg">Category name is required</span>
             </div>
             <label class="checkbox-container">
               <input type="checkbox" name="is_featured">
@@ -407,6 +418,7 @@
             <div class="form-group">
               <label class="form-label">Category Name</label>
               <input type="text" name="name" id="edit-name" class="form-control form-control-premium" required>
+              <span class="error-msg">Category name is required</span>
             </div>
             <label class="checkbox-container">
               <input type="checkbox" name="is_featured" id="edit-featured">
@@ -436,12 +448,7 @@
             <div class="form-group">
               <label class="form-label">Mode Name</label>
               <input type="text" name="name" class="form-control form-control-premium" required>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Internal Description</label>
-              <textarea name="description" class="form-control form-control-premium" rows="2"
-                placeholder="Describe ..."></textarea>
+              <span class="error-msg">Mode name is required</span>
             </div>
           </div>
           <div class="modal-footer">
@@ -468,12 +475,7 @@
             <div class="form-group">
               <label class="form-label">Mode Name</label>
               <input type="text" name="name" id="mode-edit-name" class="form-control form-control-premium" required>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Internal Description</label>
-              <textarea name="description" id="mode-edit-description" class="form-control form-control-premium"
-                rows="2"></textarea>
+              <span class="error-msg">Mode name is required</span>
             </div>
           </div>
           <div class="modal-footer">
@@ -504,14 +506,44 @@
     function openEditModeModal(btn) {
       const id = btn.getAttribute('data-id');
       const name = btn.getAttribute('data-name');
-      const description = btn.getAttribute('data-description');
 
-      document.getElementById('mode-edit-id').value = id;
+      document.getElementById('edit-mode-id').value = id;
       document.getElementById('mode-edit-name').value = name;
-      document.getElementById('mode-edit-description').value = description;
 
       $('#editModeModal').modal('show');
     }
+
+    $(document).ready(function () {
+      // Form Validation
+      $('form').on('submit', function (e) {
+        if ($(this).attr('onsubmit')) return; // Skip if it has inline confirmation
+
+        let isValid = true;
+        const form = $(this);
+        form.find('.form-group').removeClass('has-error');
+        form.find('.error-msg').hide();
+
+        form.find('[required]').each(function () {
+          if (!$(this).val() || $(this).val().trim() === "") {
+            isValid = false;
+            $(this).closest('.form-group').addClass('has-error');
+            $(this).closest('.form-group').find('.error-msg').fadeIn();
+          }
+        });
+
+        if (!isValid) {
+          e.preventDefault();
+        }
+      });
+
+      // Auto-clear error
+      $('.form-control-premium').on('input change', function () {
+        if ($(this).val().trim() !== "") {
+          $(this).closest('.form-group').removeClass('has-error');
+          $(this).closest('.form-group').find('.error-msg').fadeOut();
+        }
+      });
+    });
   </script>
 </body>
 

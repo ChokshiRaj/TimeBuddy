@@ -422,6 +422,21 @@
         .toggle-password:hover {
             color: #4f46e5;
         }
+
+        /* Validation Styling */
+        .error-msg {
+            color: #ef4444;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .has-error .form-control {
+            border-color: #ef4444 !important;
+            background-color: #fffafb !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+        }
     </style>
 </head>
 
@@ -470,6 +485,7 @@
                                     <label>Application Name</label>
                                     <input type="text" name="settings[site_name]" class="form-control"
                                         value="<?= $settings['site_name'] ?? '' ?>" required>
+                                    <span class="error-msg">Application name is required</span>
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -477,6 +493,7 @@
                                     <label>Admin Contact Email</label>
                                     <input type="email" name="settings[contact_email]" class="form-control"
                                         value="<?= $settings['contact_email'] ?? '' ?>" required>
+                                    <span class="error-msg">Valid admin email is required</span>
                                 </div>
                             </div>
                         </div>

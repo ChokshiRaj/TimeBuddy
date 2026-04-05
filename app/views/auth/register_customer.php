@@ -181,7 +181,8 @@
 
         .has-error .form-control {
             border-color: #ef4444 !important;
-            background-color: #fffafb;
+            background-color: #fffafb !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
         }
 
         .form-control.is-valid {
@@ -388,6 +389,12 @@
                 } else {
                     $('#regBtn').prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Processing...');
                 }
+            });
+
+            // Auto-clear
+            $('.form-control').on('input change', function () {
+                $(this).closest('.form-group').removeClass('has-error');
+                $(this).closest('.form-group').find('.error-msg').fadeOut();
             });
         });
     </script>

@@ -122,10 +122,9 @@ class AdminController extends Controller
                 exit();
             }
             $icon = $_POST['icon'] ?? 'fa-briefcase';
-            $description = $_POST['description'] ?? '';
-
-            $stmt = $this->db->prepare("INSERT INTO service_modes (name, icon, description) VALUES (:name, :icon, :description)");
-            if ($stmt->execute(['name' => $name, 'icon' => $icon, 'description' => $description])) {
+            
+            $stmt = $this->db->prepare("INSERT INTO service_modes (name, icon) VALUES (:name, :icon)");
+            if ($stmt->execute(['name' => $name, 'icon' => $icon])) {
                 header('Location: ' . BASE_URL . '/admin/categories?success=mode_added');
                 exit();
             }
@@ -145,10 +144,9 @@ class AdminController extends Controller
                 exit();
             }
             $icon = $_POST['icon'] ?? 'fa-briefcase';
-            $description = $_POST['description'] ?? '';
-
-            $stmt = $this->db->prepare("UPDATE service_modes SET name = :name, icon = :icon, description = :description WHERE id = :id");
-            if ($stmt->execute(['name' => $name, 'icon' => $icon, 'description' => $description, 'id' => $id])) {
+            
+            $stmt = $this->db->prepare("UPDATE service_modes SET name = :name, icon = :icon WHERE id = :id");
+            if ($stmt->execute(['name' => $name, 'icon' => $icon, 'id' => $id])) {
                 header('Location: ' . BASE_URL . '/admin/categories?success=mode_updated');
                 exit();
             }
@@ -348,7 +346,32 @@ class AdminController extends Controller
             }
 
             $newStatus = ($currentStatus == 'active') ? 'suspended' : 'active';
+            
+            // Fetch User details for email before update
+            $user = $userModel->getUserById($id);
+            if (!$user) {
+                header('Location: ' . BASE_URL . '/admin/users?error=user_not_found');
+                exit();
+            }
+
             if ($userModel->updateStatus($id, $newStatus)) {
+                // Send Email Notification
+                $mailService = new MailService();
+                if ($newStatus === 'suspended') {
+                    $mailService->sendTemplate('account_status', $user['email'], [
+                        'name' => $user['full_name'],
+                        'status' => 'Suspended',
+                        'message' => 'Your account has been suspended by the administration. Please contact support for more details.',
+                        'year' => date('Y')
+                    ]);
+                } else {
+                    $mailService->sendTemplate('account_reactivated', $user['email'], [
+                        'name' => $user['full_name'],
+                        'login_url' => url('/auth/login'),
+                        'year' => date('Y')
+                    ]);
+                }
+
                 header('Location: ' . BASE_URL . '/admin/users?success=status_updated');
                 exit();
             }
@@ -954,6 +977,7 @@ class AdminController extends Controller
             $total_c = $this->db->query("SELECT COUNT(*) FROM users WHERE role = 'customer'")->fetchColumn();
             $active_c = $this->db->query("SELECT COUNT(*) FROM users WHERE role = 'customer' AND status = 'active'")->fetchColumn();
             $inactive_c = $this->db->query("SELECT COUNT(*) FROM users WHERE role = 'customer' AND status != 'active'")->fetchColumn();
+            $total_p = $this->db->query("SELECT COUNT(*) FROM users WHERE role = 'provider'")->fetchColumn();
             $active_p = $this->db->query("SELECT COUNT(*) FROM users WHERE role = 'provider' AND status = 'active'")->fetchColumn();
             $suspended_p = $this->db->query("SELECT COUNT(*) FROM users WHERE role = 'provider' AND status = 'suspended'")->fetchColumn();
             $total_s = $this->db->query("SELECT COUNT(*) FROM services")->fetchColumn();

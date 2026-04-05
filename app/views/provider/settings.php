@@ -406,7 +406,7 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label>Advance Deposit Required</label>
-                                    <select name="advance_payment_option_id" class="form-control">
+                                    <select name="advance_payment_option_id" id="advanceOptionSelect" class="form-control">
                                         <?php foreach ($advanceOptions as $opt): ?>
                                             <option value="<?= $opt['id'] ?>"
                                                 <?= ($settings['advance_payment_option_id'] == $opt['id']) ? 'selected' : '' ?>>
@@ -477,9 +477,11 @@
                     <div class="tab-pane" id="payments">
                         <h4><i class="fa fa-credit-card"></i> Payment Provider Settings</h4>
 
-                        <!--<div class="alert alert-info">
-                            <i class="fa fa-info-circle"></i> <strong>Note:</strong> Enter your Razorpay credentials below to receive payments directly into your account. You can find these in your Razorpay Dashboard under <strong>Settings > API Keys</strong>.
-                        </div>-->
+                        <div id="paymentAlert" class="alert alert-info" style="display: none;">
+                            <i class="fa fa-info-circle"></i> <strong>Note:</strong> You have selected "No Advance". Entering Razorpay keys is optional and not required to go live.
+                        </div>
+
+                        <div id="paymentInputs">
 
                         <div class="row">
                             <div class="col-md-12">
@@ -512,8 +514,9 @@
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <div class="save-bar text-right">
+                <div class="save-bar text-right">
                         <button type="submit" class="btn-save">
                             <i class="fa fa-save"></i> Save All Changes
                         </button>
@@ -540,6 +543,21 @@
                     ['view', ['fullscreen', 'codeview']]
                 ]
             });
+
+            // --- Payment Option Logic ---
+            function togglePaymentInputs() {
+                const selectedVal = $('#advanceOptionSelect').val();
+                if (selectedVal == "1") { // No Advance
+                    $('#paymentAlert').fadeIn();
+                    $('#paymentInputs input').prop('disabled', true).css('opacity', '0.5');
+                } else {
+                    $('#paymentAlert').fadeOut();
+                    $('#paymentInputs input').prop('disabled', false).css('opacity', '1');
+                }
+            }
+
+            $('#advanceOptionSelect').change(togglePaymentInputs);
+            togglePaymentInputs(); // Initial run
         });
     </script>
     <!-- Refund Policy Info Modal -->

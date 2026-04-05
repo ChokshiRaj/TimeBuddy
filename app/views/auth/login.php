@@ -184,6 +184,8 @@
 
         .has-error .form-control {
             border-color: #ef4444 !important;
+            background-color: #fffafb !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
         }
 
         .forgot-link {
@@ -295,6 +297,12 @@
                 } else {
                     $('#loginBtn').prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Authenticating...');
                 }
+            });
+
+            // Auto-clear
+            $('.form-control').on('input change', function () {
+                $(this).closest('.form-group').removeClass('has-error');
+                $(this).closest('.form-group').find('.error-text').fadeOut();
             });
         });
     </script>

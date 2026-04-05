@@ -150,7 +150,7 @@
             padding: 12px 20px;
             background: white;
             border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
             display: flex;
             align-items: center;
             gap: 12px;
@@ -161,13 +161,34 @@
             border: 1px solid var(--border);
         }
 
-        .floating-1 { top: 20%; left: 5%; animation-delay: 0s; }
-        .floating-2 { top: 60%; right: 5%; animation-delay: 2s; }
-        .floating-3 { bottom: 10%; left: 15%; animation-delay: 1s; }
+        .floating-1 {
+            top: 20%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+
+        .floating-2 {
+            top: 60%;
+            right: 5%;
+            animation-delay: 2s;
+        }
+
+        .floating-3 {
+            bottom: 10%;
+            left: 15%;
+            animation-delay: 1s;
+        }
 
         @keyframes float {
-            0%, 100% { transform: translateY(0) rotate(0); }
-            50% { transform: translateY(-20px) rotate(2deg); }
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0);
+            }
+
+            50% {
+                transform: translateY(-20px) rotate(2deg);
+            }
         }
 
         .hero__sub {
@@ -1021,14 +1042,15 @@
          HERO
     ═══════════════════════════════════════ -->
     <section class="hero">
-        <div class="hero-dots"></div>   
+        <div class="hero-dots"></div>
 
         <div class="container">
             <div class="hero__inner" data-aos="fade-up">
 
                 <h1>Find Experts for Your<br>Next <em>Appointment.</em></h1>
 
-                <p class="hero__sub">Discover and book trusted local professionals for everything from wellness to legal service — all in one simple place.</p>
+                <p class="hero__sub">Discover and book trusted local professionals for everything from wellness to legal
+                    service — all in one simple place.</p>
 
                 <div class="search-wrap">
                     <div class="search-box">
@@ -1038,7 +1060,7 @@
                         <button class="search-btn">Find Experts</button>
                     </div>
                     <div id="searchSuggestions" class="search-dropdown"></div>
-                </div>  
+                </div>
             </div>
         </div>
     </section>
@@ -1162,7 +1184,7 @@
                                         <div class="svc-footer">
                                             <div class="svc-price">
                                                 <small>Price</small>
-                                                <?= getSetting('currency') ?: '₹' ?>        <?= number_format($service['price'], 2) ?>
+                                                <?= getSetting('currency') ?: '₹' ?>         <?= number_format($service['price'], 2) ?>
                                             </div>
                                             <div class="svc-dur">
                                                 <i class="fa fa-clock-o"></i> <?= $service['duration'] ?> min

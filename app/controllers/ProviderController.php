@@ -1118,10 +1118,13 @@ class ProviderController extends Controller
             $settingsModel = new ProviderSetting();
             $providerId = $_SESSION['user_id'];
 
-            // VALIDATION: Razorpay Keys mandatory for Step 2
-            if (empty($_POST['razorpay_key_id']) || empty($_POST['razorpay_key_secret'])) {
-                header('Location: ' . BASE_URL . '/provider/settings?error=keys_required');
-                exit();
+            // VALIDATION: Razorpay Keys mandatory ONLY if an advance option (other than 1) is selected
+            $advanceOptionId = $_POST['advance_payment_option_id'] ?? 1;
+            if ($advanceOptionId != 1) {
+                if (empty($_POST['razorpay_key_id']) || empty($_POST['razorpay_key_secret'])) {
+                    header('Location: ' . BASE_URL . '/provider/settings?error=keys_required');
+                    exit();
+                }
             }
 
             if ($settingsModel->update($providerId, $_POST)) {
@@ -1627,7 +1630,15 @@ class ProviderController extends Controller
         require_once 'app/models/ProviderSetting.php';
         $settingModel = new ProviderSetting();
         $settings = $settingModel->getByProvider($providerId);
-        $operations = !empty($settings['razorpay_key_id']) && !empty($settings['razorpay_key_secret']);
+        
+        // --- NEW: If 'No Advance' (ID 1) is selected, Razorpay keys are OPTIONAL ---
+        $isNoAdvance = ($settings['advance_payment_option_id'] == 1);
+        
+        if ($isNoAdvance) {
+            $operations = true; // Keys not required for No Advance mode
+        } else {
+            $operations = !empty($settings['razorpay_key_id']) && !empty($settings['razorpay_key_secret']);
+        }
 
         // 3. Availability Check (Any active schedule entry)
         $stmt = $this->db->prepare("SELECT COUNT(*) FROM provider_schedules WHERE provider_id = ? AND is_available = 1");

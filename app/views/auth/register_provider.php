@@ -250,13 +250,8 @@
                             <div class="form-group <?= isset($errors['phone_number']) ? 'has-error' : '' ?>">
                                 <label>Phone Number</label>
                                 <input type="tel" name="phone_number" id="phone_number" class="form-control"
-<<<<<<< HEAD
-                                    placeholder="10 Digit Number" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
-                                <span class="error-msg" id="phone_err">Enter a valid 10-digit number</span>
-=======
-                                    placeholder="10 Digit Number" value="<?= htmlspecialchars($old['phone_number'] ?? '') ?>">
+                                    placeholder="10 Digit Number" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');" value="<?= htmlspecialchars($old['phone_number'] ?? '') ?>">
                                 <span class="error-msg" id="phone_err" style="<?= isset($errors['phone_number']) ? 'display:block' : '' ?>"><?= $errors['phone_number'] ?? 'Enter a valid 10-digit number' ?></span>
->>>>>>> bdc669a8a5c332763ddbfa28175760f80e9763a1
                             </div>
                         </div>
                     </div>

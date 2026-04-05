@@ -211,6 +211,21 @@
                 font-size: 16px;
             }
         }
+
+        /* Validation Styling */
+        .error-msg {
+            color: #ef4444;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .has-error .form-input {
+            border-color: #ef4444 !important;
+            background-color: #fffafb !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+        }
     </style>
 </head>
 
@@ -289,63 +304,86 @@
                         <div class="form-section-title">Personal Info</div>
 
                         <div class="row">
-                            
                             <div class="col-md-6" style="margin-bottom: 20px;">
-                                <label class="form-label">First Name</label>
-                                <input type="text" class="form-input" name="first_name"
-                                    value="<?= htmlspecialchars($profile['first_name'] ?? '') ?>" placeholder="John">
+                                <div class="form-group">
+                                    <label class="form-label">First Name</label>
+                                    <input type="text" class="form-input" name="first_name" id="first_name"
+                                        value="<?= htmlspecialchars($profile['first_name'] ?? '') ?>" placeholder="John" required>
+                                    <span class="error-msg">First name is required</span>
+                                </div>
                             </div>
                             <div class="col-md-6" style="margin-bottom: 20px;">
-                                <label class="form-label">Last Name</label>
-                                <input type="text" class="form-input" name="last_name"
-                                    value="<?= htmlspecialchars($profile['last_name'] ?? '') ?>" placeholder="Doe">
+                                <div class="form-group">
+                                    <label class="form-label">Last Name</label>
+                                    <input type="text" class="form-input" name="last_name" id="last_name"
+                                        value="<?= htmlspecialchars($profile['last_name'] ?? '') ?>" placeholder="Doe" required>
+                                    <span class="error-msg">Last name is required</span>
+                                </div>
                             </div>
                         </div>
 
                         <div class="row">
                             <div class="col-md-6" style="margin-bottom: 20px;">
-                                <label class="form-label">Mobile Number</label>
-                                <input type="tel" class="form-input" name="mobile_number"
-                                    value="<?= htmlspecialchars($profile['mobile_number'] ?? '') ?>"
-                                    placeholder="10 Digit Number" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                                <div class="form-group">
+                                    <label class="form-label">Mobile Number</label>
+                                    <input type="tel" class="form-input" name="mobile_number" id="mobile_number"
+                                        value="<?= htmlspecialchars($profile['mobile_number'] ?? '') ?>"
+                                        placeholder="10 Digit Number" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');" required>
+                                    <span class="error-msg">Valid 10-digit mobile number is required</span>
+                                </div>
                             </div>
                             <div class="col-md-3" style="margin-bottom: 20px;">
-                                <label class="form-label">Age</label>
-                                <input type="number" class="form-input" name="age"
-                                    value="<?= htmlspecialchars($profile['age'] ?? '') ?>">
+                                <div class="form-group">
+                                    <label class="form-label">Age</label>
+                                    <input type="number" class="form-input" name="age" id="age"
+                                        value="<?= htmlspecialchars($profile['age'] ?? '') ?>" required>
+                                    <span class="error-msg">Age is required</span>
+                                </div>
                             </div>
                             <div class="col-md-3" style="margin-bottom: 20px;">
-                                <label class="form-label">Gender</label>
-                                <select class="form-input" name="gender">
-                                    <option value="male" <?= ($profile['gender'] == 'male') ? 'selected' : '' ?>>Male
-                                    </option>
-                                    <option value="female" <?= ($profile['gender'] == 'female') ? 'selected' : '' ?>>Female
-                                    </option>
-                                    <option value="other" <?= ($profile['gender'] == 'other') ? 'selected' : '' ?>>Other
-                                    </option>
-                                    <option value="prefer_not_to_say" <?= ($profile['gender'] == 'prefer_not_to_say' || !$profile['gender']) ? 'selected' : '' ?>>N/A</option>
-                                </select>
+                                <div class="form-group">
+                                    <label class="form-label">Gender</label>
+                                    <select class="form-input" name="gender" required>
+                                        <option value="male" <?= ($profile['gender'] == 'male') ? 'selected' : '' ?>>Male
+                                        </option>
+                                        <option value="female" <?= ($profile['gender'] == 'female') ? 'selected' : '' ?>>Female
+                                        </option>
+                                        <option value="other" <?= ($profile['gender'] == 'other') ? 'selected' : '' ?>>Other
+                                        </option>
+                                        <option value="prefer_not_to_say" <?= ($profile['gender'] == 'prefer_not_to_say' || !$profile['gender']) ? 'selected' : '' ?>>N/A</option>
+                                    </select>
+                                    <span class="error-msg">Gender is required</span>
+                                </div>
                             </div>
                         </div>
 
                         <div class="form-section-title">Address & Location</div>
 
                         <div style="margin-bottom: 20px;">
-                            <label class="form-label">Street Address</label>
-                            <textarea class="form-input" name="address"
-                                rows="3"><?= htmlspecialchars($profile['address'] ?? '') ?></textarea>
+                            <div class="form-group">
+                                <label class="form-label">Street Address</label>
+                                <textarea class="form-input" name="address" id="address"
+                                    rows="3" required><?= htmlspecialchars($profile['address'] ?? '') ?></textarea>
+                                <span class="error-msg">Address is required</span>
+                            </div>
                         </div>
 
                         <div class="row">
                             <div class="col-md-6" style="margin-bottom: 20px;">
-                                <label class="form-label">City</label>
-                                <input type="text" class="form-input" name="city"
-                                    value="<?= htmlspecialchars($profile['city'] ?? '') ?>" placeholder="New York">
+                                <div class="form-group">
+                                    <label class="form-label">City</label>
+                                    <input type="text" class="form-input" name="city" id="city"
+                                        value="<?= htmlspecialchars($profile['city'] ?? '') ?>" placeholder="New York" required>
+                                    <span class="error-msg">City is required</span>
+                                </div>
                             </div>
                             <div class="col-md-6" style="margin-bottom: 20px;">
-                                <label class="form-label">Pincode</label>
-                                <input type="text" class="form-input" name="pincode"
-                                    value="<?= htmlspecialchars($profile['pincode'] ?? '') ?>" placeholder="10001">
+                                <div class="form-group">
+                                    <label class="form-label">Pincode</label>
+                                    <input type="text" class="form-input" name="pincode" id="pincode"
+                                        value="<?= htmlspecialchars($profile['pincode'] ?? '') ?>" placeholder="10001" required>
+                                    <span class="error-msg">Pincode is required</span>
+                                </div>
                             </div>
                         </div>
 
@@ -357,6 +395,41 @@
     </div>
 
     <?php include 'app/views/partials/footer.php'; ?>
+    <script>
+        $(document).ready(function () {
+            // Form Validation
+            $('form').on('submit', function (e) {
+                let isValid = true;
+                $('.form-group').removeClass('has-error');
+                $('.error-msg').hide();
+
+                $(this).find('[required]').each(function () {
+                    if (!$(this).val() || $(this).val().trim() === "") {
+                        isValid = false;
+                        $(this).closest('.form-group').addClass('has-error');
+                        $(this).closest('.form-group').find('.error-msg').fadeIn();
+                    }
+                });
+
+                if (!isValid) {
+                    e.preventDefault();
+                    if($('.has-error').length > 0) {
+                        $('html, body').animate({
+                            scrollTop: ($('.has-error').first().offset().top - 120)
+                        }, 500);
+                    }
+                }
+            });
+
+            // Auto-clear
+            $('.form-input').on('input change', function () {
+                if ($(this).val().trim() !== "") {
+                    $(this).closest('.form-group').removeClass('has-error');
+                    $(this).closest('.form-group').find('.error-msg').fadeOut();
+                }
+            });
+        });
+    </script>
 </body>
 
 </html>
