@@ -68,9 +68,10 @@
         ───────────────────────────────────────── */
         .hero {
             position: relative;
-            padding: 160px 0 120px;
-            overflow: hidden;
-            background: #ffffff;
+            padding: 160px 0 180px;
+            /* Adjusted to balance spacing and dropdown space */
+            overflow: visible;
+            /* Ensure dropdown is not clipped */
         }
 
         /* Decorative background blobs */
@@ -286,43 +287,53 @@
             background: var(--white);
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.13);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+            /* Stronger shadow */
             z-index: 1000;
             display: none;
-            overflow: hidden;
+            overflow-y: auto;
+            /* Allow internal scroll */
+            max-height: 480px;
+            /* Prevent it from being too long */
             text-align: left;
         }
 
         .dd-section {
-            padding: 14px 16px;
+            padding: 16px 18px;
         }
 
         .dd-label {
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 700;
-            letter-spacing: 0.1em;
+            letter-spacing: 0.12em;
             text-transform: uppercase;
             color: var(--ink-muted);
-            margin-bottom: 8px;
+            /* Restored original theme color */
+            margin-bottom: 12px;
             display: block;
+            opacity: 0.85;
         }
 
         .dd-item {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 10px 12px;
+            gap: 14px;
+            /* More spacing */
+            padding: 12px 14px;
             border-radius: var(--radius-sm);
             color: var(--ink-mid);
-            font-size: 14px;
+            font-size: 15px;
+            /* Slightly larger text */
             font-weight: 500;
             cursor: pointer;
-            transition: background var(--transition), color var(--transition);
+            transition: all var(--transition);
         }
 
         .dd-item:hover {
             background: var(--teal-light);
             color: var(--teal);
+            transform: translateX(4px);
+            /* Subtle slide in effect */
         }
 
         .dd-item i {
@@ -1280,26 +1291,22 @@
                 }, 280);
             });
 
+            /* ── Search Actions ── */
+            const performSearch = () => {
+                const q = $.trim($input.val());
+                if (q) location.href = `<?= BASE_URL ?>/booking/browse?q=${encodeURIComponent(q)}`;
+            };
+
+            $('.search-btn').on('click', performSearch);
+            $input.on('keypress', function (e) {
+                if (e.which === 13) performSearch();
+            });
+
             $(document).on('click', function (e) {
                 if (!$(e.target).closest('.search-wrap').length) $drop.hide();
             });
 
-            /* ── Category text filter (synced with search input) ── */
-            $input.on('input', function () {
-                const q = $.trim($(this).val()).toLowerCase();
-                if (!q) {
-                    $('.cat-card').show();
-                    $('#noResults').hide();
-                    return;
-                }
-                let found = 0;
-                $('.cat-card').each(function () {
-                    const name = $(this).find('.cat-name').text().toLowerCase();
-                    if (name.includes(q)) { $(this).show(); found++; }
-                    else $(this).hide();
-                });
-                $('#noResults').toggle(found === 0);
-            });
+
 
             /* ── Carousel ── */
             const track = document.getElementById('carouselTrack');
