@@ -667,7 +667,7 @@
         <div class="container">
             <div class="text-center" style="margin-bottom: 60px;">
                 <h2 style="font-size: 42px;">Why Change How You Work?</h2>
-                <p class="hero-description">Booking by hand stops you from growing. See the difference below.</p>
+                <p class="hero-description">We have developed this system for the small local Service Providers which want to grow their business. Booking by hand stops you from growing. See the difference below.</p>
             </div>
 
             <div class="row">

@@ -249,7 +249,7 @@
                     <div class="about-content">
                         <span class="section-tag">About TimeBuddy</span>
                         <h2>Who We Are</h2>
-                        <p>TimeBuddy is a modern platform designed to bridge the gap between talented service providers and customers. We understand that time is your most valuable asset, which is why we've built a system that handles the scheduling, so you don't have to.</p>
+                        <p>TimeBuddy is a modern platform designed to bridge the gap between talented service providers and customers. We have developed this system for the small local Service Providers which want to grow their business. We understand that time is your most valuable asset, which is why we've built a system that handles the scheduling, so you don't have to.</p>
                         
                         <p>What started as a simple idea to help local businesses manage their calendars has grown into a comprehensive tool used by hundreds of professionals to streamline their daily operations.</p>
 

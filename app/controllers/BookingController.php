@@ -673,105 +673,127 @@ class BookingController extends Controller
         // Blocked time for the provider (Service + Buffer)
         $blockedUntil = date('H:i:s', strtotime($time) + (($service['duration'] + $activeBuffer) * 60));
 
-        // Final service boundary/conflict check
-        require_once 'app/models/Schedule.php';
-        $scheduleModel = new Schedule($this->db);
-        if (!$scheduleModel->isAvailable($service['provider_id'], $date, $time, $blockedUntil)) {
-            header('Location: ' . BASE_URL . '/booking/schedule/' . $serviceId . '?error=outside_hours' . ($rescheduleId ? '&reschedule=' . $rescheduleId : ''));
-            exit();
-        }
+        try {
+            // Start Transaction to prevent race conditions during the final check-and-insert
+            $this->db->beginTransaction();
 
-        // Final conflict check (Including slots that are locked/pending payment for others)
-        $sqlConflict = "SELECT id, service_id FROM appointments 
-                        WHERE provider_id = ? AND appointment_date = ? 
-                        AND (status IN ('confirmed', 'pending') 
-                             OR (status = 'pending_payment' AND created_at > DATE_SUB(NOW(), INTERVAL 5 MINUTE))) 
-                        AND (start_time < ? AND end_time > ?)";
-        if ($rescheduleId) {
-            $sqlConflict .= " AND id != ?";
-        }
-        $stmt = $this->db->prepare($sqlConflict);
-        $paramsConflict = [$service['provider_id'], $date, $blockedUntil, $time];
-        if ($rescheduleId) {
-            $paramsConflict[] = $rescheduleId;
-        }
-        $stmt->execute($paramsConflict);
-        $conflictingApps = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        $attendeeCount = 0;
-        $finalConflict = false;
-        $maxAt = (int) ($service['max_attendees'] ?? 1);
-
-        foreach ($conflictingApps as $app) {
-            if ((int)$app['service_id'] === (int)$serviceId) {
-                $attendeeCount++;
-            } else {
-                $finalConflict = true;
-                break;
-            }
-        }
-
-        if ($finalConflict || $attendeeCount >= $maxAt) {
-            header('Location: ' . BASE_URL . '/booking/schedule/' . $serviceId . '?error=slot_taken' . ($rescheduleId ? '&reschedule=' . $rescheduleId : ''));
-            exit();
-        }
-
-        // Calculate Payment Details
-        $totalAmount = (float) ($service['price'] ?? 0);
-        $advancePaid = 0.00;
-
-        if (!empty($service['advance_type'])) {
-            if ($service['advance_type'] === 'fixed') {
-                $advancePaid = (float) $service['advance_value'];
-            } elseif ($service['advance_type'] === 'percentage') {
-                $advancePaid = ($totalAmount * (float) $service['advance_value']) / 100;
-            }
-        }
-
-        $remainingAmount = $totalAmount - $advancePaid;
-
-        if ($rescheduleId) {
-            // Check if already rescheduled once and fetch original financials
-            $stmtCount = $this->db->prepare("SELECT total_amount, advance_paid, remaining_amount, reschedule_count FROM appointments WHERE id = ? AND customer_id = ?");
-            $stmtCount->execute([$rescheduleId, $customerId]);
-            $oldApp = $stmtCount->fetch(PDO::FETCH_ASSOC);
-
-            if (!$oldApp) {
-                die("Original appointment not found.");
-            }
-
-            if ($oldApp['reschedule_count'] >= 1) {
-                $_SESSION['error'] = "This appointment has already been rescheduled once and cannot be rescheduled again.";
-                header('Location: ' . BASE_URL . '/customer/bookings');
+            // Final service boundary/conflict check
+            require_once 'app/models/Schedule.php';
+            $scheduleModel = new Schedule($this->db);
+            if (!$scheduleModel->isAvailable($service['provider_id'], $date, $time, $blockedUntil)) {
+                $this->db->rollBack();
+                header('Location: ' . BASE_URL . '/booking/schedule/' . $serviceId . '?error=outside_hours' . ($rescheduleId ? '&reschedule=' . $rescheduleId : ''));
                 exit();
             }
 
-            // LOCK the price/advance to the original values to avoid surprises if provider updated service price
-            $totalAmount = (float) $oldApp['total_amount'];
-            $advancePaid = (float) $oldApp['advance_paid'];
-            $remainingAmount = (float) $oldApp['remaining_amount'];
+            // Final conflict check (Including slots that are locked/pending payment for others)
+            // Added FOR UPDATE to lock the selected range during the transaction
+            $sqlConflict = "SELECT id, service_id FROM appointments 
+                            WHERE provider_id = ? AND appointment_date = ? 
+                            AND (status IN ('confirmed', 'pending') 
+                                 OR (status = 'pending_payment' AND created_at > DATE_SUB(NOW(), INTERVAL 5 MINUTE))) 
+                            AND (start_time < ? AND end_time > ?)
+                            FOR UPDATE";
+            if ($rescheduleId) {
+                $sqlConflict .= " AND id != ?";
+            }
+            $stmt = $this->db->prepare($sqlConflict);
+            $paramsConflict = [$service['provider_id'], $date, $blockedUntil, $time];
+            if ($rescheduleId) {
+                $paramsConflict[] = $rescheduleId;
+            }
+            $stmt->execute($paramsConflict);
+            $conflictingApps = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-            // Update existing and increment reschedule_count
-            $stmt = $this->db->prepare("UPDATE appointments SET appointment_date = ?, start_time = ?, end_time = ?, client_note = ?, status = ?, selected_mode_id = ?, service_address = ?, total_amount = ?, advance_paid = ?, remaining_amount = ?, reschedule_count = reschedule_count + 1 WHERE id = ? AND customer_id = ?");
-            $executed = $stmt->execute([$date, $time, $endTime, $note, $initialStatus, $selectedModeId, $serviceAddressForAppointment, $totalAmount, $advancePaid, $remainingAmount, $rescheduleId, $customerId]);
-            $appointmentId = $rescheduleId;
-            $msgType = $autoConfirm ? 'Appointment Updated (Auto-Confirmed)' : 'Appointment Rescheduled';
-        } else {
-            // Save appointment
-            $stmt = $this->db->prepare("INSERT INTO appointments (customer_id, provider_id, service_id, appointment_date, start_time, end_time, status, client_note, selected_mode_id, service_address, total_amount, advance_paid, remaining_amount) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-            $executed = $stmt->execute([$customerId, $service['provider_id'], $serviceId, $date, $time, $endTime, $initialStatus, $note, $selectedModeId, $serviceAddressForAppointment, $totalAmount, $advancePaid, $remainingAmount]);
-            $appointmentId = $this->db->lastInsertId();
+            $attendeeCount = 0;
+            $finalConflict = false;
+            $maxAt = (int) ($service['max_attendees'] ?? 1);
 
-            // Log Payment Record if advance is required (ONLY for new bookings)
-            if (!$rescheduleId && $advancePaid > 0) {
-                $stmtPay = $this->db->prepare("INSERT INTO payments (appointment_id, customer_id, provider_id, amount, payment_type, status) VALUES (?, ?, ?, ?, 'advance', 'pending')");
-                $stmtPay->execute([$appointmentId, $customerId, $service['provider_id'], $advancePaid]);
+            foreach ($conflictingApps as $app) {
+                if ((int)$app['service_id'] === (int)$serviceId) {
+                    $attendeeCount++;
+                } else {
+                    $finalConflict = true;
+                    break;
+                }
             }
 
-            $msgType = $autoConfirm ? 'New Booking (Auto-Confirmed)' : 'New Booking Request';
+            if ($finalConflict || $attendeeCount >= $maxAt) {
+                $this->db->rollBack();
+                header('Location: ' . BASE_URL . '/booking/schedule/' . $serviceId . '?error=slot_taken' . ($rescheduleId ? '&reschedule=' . $rescheduleId : ''));
+                exit();
+            }
+
+            // Calculate Payment Details
+            $totalAmount = (float) ($service['price'] ?? 0);
+            $advancePaid = 0.00;
+
+            if (!empty($service['advance_type'])) {
+                if ($service['advance_type'] === 'fixed') {
+                    $advancePaid = (float) $service['advance_value'];
+                } elseif ($service['advance_type'] === 'percentage') {
+                    $advancePaid = ($totalAmount * (float) $service['advance_value']) / 100;
+                }
+            }
+
+            $remainingAmount = $totalAmount - $advancePaid;
+
+            if ($rescheduleId) {
+                // Check if already rescheduled once and fetch original financials
+                $stmtCount = $this->db->prepare("SELECT total_amount, advance_paid, remaining_amount, reschedule_count FROM appointments WHERE id = ? AND customer_id = ?");
+                $stmtCount->execute([$rescheduleId, $customerId]);
+                $oldApp = $stmtCount->fetch(PDO::FETCH_ASSOC);
+
+                if (!$oldApp) {
+                    $this->db->rollBack();
+                    die("Original appointment not found.");
+                }
+
+                if ($oldApp['reschedule_count'] >= 1) {
+                    $this->db->rollBack();
+                    $_SESSION['error'] = "This appointment has already been rescheduled once and cannot be rescheduled again.";
+                    header('Location: ' . BASE_URL . '/customer/bookings');
+                    exit();
+                }
+
+                // LOCK the price/advance to the original values to avoid surprises if provider updated service price
+                $totalAmount = (float) $oldApp['total_amount'];
+                $advancePaid = (float) $oldApp['advance_paid'];
+                $remainingAmount = (float) $oldApp['remaining_amount'];
+
+                // Update existing and increment reschedule_count
+                $stmt = $this->db->prepare("UPDATE appointments SET appointment_date = ?, start_time = ?, end_time = ?, client_note = ?, status = ?, selected_mode_id = ?, service_address = ?, total_amount = ?, advance_paid = ?, remaining_amount = ?, reschedule_count = reschedule_count + 1 WHERE id = ? AND customer_id = ?");
+                $executed = $stmt->execute([$date, $time, $endTime, $note, $initialStatus, $selectedModeId, $serviceAddressForAppointment, $totalAmount, $advancePaid, $remainingAmount, $rescheduleId, $customerId]);
+                $appointmentId = $rescheduleId;
+                $msgType = $autoConfirm ? 'Appointment Updated (Auto-Confirmed)' : 'Appointment Rescheduled';
+            } else {
+                // Save appointment
+                $stmt = $this->db->prepare("INSERT INTO appointments (customer_id, provider_id, service_id, appointment_date, start_time, end_time, status, client_note, selected_mode_id, service_address, total_amount, advance_paid, remaining_amount) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                $executed = $stmt->execute([$customerId, $service['provider_id'], $serviceId, $date, $time, $endTime, $initialStatus, $note, $selectedModeId, $serviceAddressForAppointment, $totalAmount, $advancePaid, $remainingAmount]);
+                $appointmentId = $this->db->lastInsertId();
+
+                // Log Payment Record if advance is required (ONLY for new bookings)
+                if (!$rescheduleId && $advancePaid > 0) {
+                    $stmtPay = $this->db->prepare("INSERT INTO payments (appointment_id, customer_id, provider_id, amount, payment_type, status) VALUES (?, ?, ?, ?, 'advance', 'pending')");
+                    $stmtPay->execute([$appointmentId, $customerId, $service['provider_id'], $advancePaid]);
+                }
+
+                $msgType = $autoConfirm ? 'New Booking (Auto-Confirmed)' : 'New Booking Request';
+            }
+
+            // Commit the transaction if everything succeeded
+            $this->db->commit();
+        } catch (Exception $e) {
+            // Rollback the transaction on any database error
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            error_log("Booking Error: " . $e->getMessage());
+            die("An error occurred while processing your booking. Please try again.");
         }
 
         if ($executed) {
+
             // ════════════════════════════════════════════════════════════
             // IMPORTANT: When a deposit is required, DO NOT send any
             // notifications or confirmation emails here.
