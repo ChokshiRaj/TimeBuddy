@@ -1,5 +1,4 @@
-# 📅 TimeBuddy: The Ultimate Appointment Management Ecosystem
-
+# 📅 TimeBuddy: Book an Appointment
 **TimeBuddy** is a high-performance, multi-role appointment scheduling platform designed to bridge the gap between service providers and customers. It replaces manual, error-prone scheduling with a professional, automated digital experience.
 
 ---
