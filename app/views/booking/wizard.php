@@ -937,7 +937,7 @@
                                     <label>First Name <span style="color: #ef4444;">*</span></label>
                                     <div class="input-with-icon">
                                         <i class="fa fa-user"></i>
-                                         <input type="text" name="first_name" id="c_first_name" class="wizard-input"
+                                        <input type="text" name="first_name" id="c_first_name" class="wizard-input"
                                             placeholder="John"
                                             value="<?= htmlspecialchars($customer['first_name'] ?? '') ?>">
                                     </div>
@@ -1144,7 +1144,8 @@
                                                 style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px;">
                                                 <div>
                                                     <span class="d-val" style="font-size: 16px;">Total:
-                                                        <?= getSetting('currency') ?>    <?= number_format($service['price'], 2) ?></span>
+                                                        <?= getSetting('currency') ?>
+                                                        <?= number_format($service['price'], 2) ?></span>
                                                 </div>
                                                 <?php if (!empty($service['advance_type']) && $service['advance_value'] > 0):
                                                     $adv = ($service['advance_type'] == 'fixed') ? (float) $service['advance_value'] : ((float) $service['price'] * (float) $service['advance_value'] / 100);
@@ -1368,7 +1369,7 @@
                 if (currentActiveStep < totalWizardSteps) navigateToStep(currentActiveStep + 1);
             });
 
-             function validateStep2() {
+            function validateStep2() {
                 let isValid = true;
                 const requiredFields = ['c_first_name', 'c_last_name', 'c_phone', 'c_age', 'c_gender', 'c_address', 'c_city', 'c_pincode'];
 
@@ -1392,7 +1393,7 @@
                         group.find('.error-msg').show();
                         isValid = false;
                     }
-                    
+
                     // Extra validation for phone
                     if (id === 'c_phone' && el.val() && el.val().length < 10) {
                         group.addClass('has-error');
@@ -1682,7 +1683,14 @@
                                             },
                                             "modal": {
                                                 "ondismiss": function () {
-                                                    btn.html('Confirm Book').prop('disabled', false);
+                                                    btn.html('Confirm Appointment').prop('disabled', false);
+
+                                                    // Cleanup the pending appointment
+                                                    $.post('<?= BASE_URL ?>/booking/abort', {
+                                                        appointment_id: response.appointment_id,
+                                                        csrf_token: $('input[name="csrf_token"]').val()
+                                                    });
+
                                                     alert('Payment cancelled. To secure your slot, payment is required.');
                                                 }
                                             }

@@ -15,7 +15,7 @@ class BookingController extends Controller
         $serviceModel = new Service();
         $categoryModel = new Category();
 
-        $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+        $page = isset($_GET['page']) ? (int) $_GET['page'] : 1;
         $limit = 8;
         $offset = ($page - 1) * $limit;
 
@@ -37,7 +37,7 @@ class BookingController extends Controller
         $totalServices = $serviceModel->countMatchingServices($filters);
         $totalPages = ceil($totalServices / $limit);
         $services = $serviceModel->searchServices($filters, $limit, $offset);
-        
+
         $categories = $categoryModel->getAll();
         $modes = $serviceModel->getAllModes();
 
@@ -137,7 +137,7 @@ class BookingController extends Controller
         $stmtSameProvider->execute(['p_id' => $service['provider_id'], 'curr_id' => $id]);
         $same_provider_services = $stmtSameProvider->fetchAll(PDO::FETCH_ASSOC);
 
-                // Get Review Texts (All Approved) and Stats (All Approved)
+        // Get Review Texts (All Approved) and Stats (All Approved)
         $reviews = $reviewModel->getProviderReviews($service['provider_id'], null, 'approved', $id, false);
         $stats = $reviewModel->getProviderStats($service['provider_id']);
 
@@ -312,7 +312,7 @@ class BookingController extends Controller
         // Check if we came from a specific service to provide contextual breadcrumb back
         $contextService = null;
         if (isset($_GET['from_service'])) {
-            $contextService = $serviceModel->getById((int)$_GET['from_service'], $id);
+            $contextService = $serviceModel->getById((int) $_GET['from_service'], $id);
         }
 
         $this->view('booking/provider', [
@@ -461,7 +461,7 @@ class BookingController extends Controller
             return [];
 
         $start = ($special && $special['start_time']) ? $special['start_time'] : $schedule['start_time'];
-        $end   = ($special && $special['end_time'])   ? $special['end_time']   : $schedule['end_time'];
+        $end = ($special && $special['end_time']) ? $special['end_time'] : $schedule['end_time'];
 
         // Guard: if provider hasn't saved their hours yet for this day, return no slots
         if (empty($start) || empty($end)) {
@@ -518,7 +518,7 @@ class BookingController extends Controller
 
         while ($current + ($duration * 60) <= $endTime) {
             $slotStart = date('H:i:s', $current);
-            
+
             // HIDE your current slot if rescheduling
             if ($reschedulingApp && $date == $reschedulingApp['appointment_date'] && $slotStart == $reschedulingApp['start_time']) {
                 $current += 15 * 60; // Advance time but skip this slot
@@ -536,7 +536,7 @@ class BookingController extends Controller
 
             foreach ($appointments as $app) {
                 if ($slotStart < $app['end_time'] && $slotEndWithBuffer > $app['start_time']) {
-                    if ((int)$app['service_id'] === (int)$serviceId) {
+                    if ((int) $app['service_id'] === (int) $serviceId) {
                         $attendeeCount++;
                     } else {
                         $otherServiceConflict = true;
@@ -600,7 +600,7 @@ class BookingController extends Controller
         $customerFirstName = $_POST['first_name'] ?? '';
         $customerLastName = $_POST['last_name'] ?? '';
         $customerName = trim($customerFirstName . ' ' . $customerLastName);
-        
+
         // Fallback for older forms that might still use customer_name
         if (empty($customerName) && !empty($_POST['customer_name'])) {
             $customerName = $_POST['customer_name'];
@@ -626,12 +626,10 @@ class BookingController extends Controller
 
         // VALIDATION: Address required for Home Service (Mode 2)
         if ($selectedModeId == 2 && empty($customerAddress)) {
-            header('Location: ' . BASE_URL . '/booking/schedule/' . $serviceId . '?error=address_required' . ($rescheduleId ? '&reschedule=' . $rescheduleId : ''));
-            exit();
-        }
-
-        // VALIDATION: Address required for Home Service (Mode 2)
-        if ($selectedModeId == 2 && empty($customerAddress)) {
+            if (isset($_GET['ajax']) && $_GET['ajax'] == '1') {
+                echo json_encode(['success' => false, 'error' => 'An address is required for Home Service. Please provide your details.']);
+                exit();
+            }
             header('Location: ' . BASE_URL . '/booking/schedule/' . $serviceId . '?error=address_required' . ($rescheduleId ? '&reschedule=' . $rescheduleId : ''));
             exit();
         }
@@ -682,6 +680,10 @@ class BookingController extends Controller
             $scheduleModel = new Schedule($this->db);
             if (!$scheduleModel->isAvailable($service['provider_id'], $date, $time, $blockedUntil)) {
                 $this->db->rollBack();
+                if (isset($_GET['ajax']) && $_GET['ajax'] == '1') {
+                    echo json_encode(['success' => false, 'error' => 'Selected time is no longer available. Please select another slot.']);
+                    exit();
+                }
                 header('Location: ' . BASE_URL . '/booking/schedule/' . $serviceId . '?error=outside_hours' . ($rescheduleId ? '&reschedule=' . $rescheduleId : ''));
                 exit();
             }
@@ -710,7 +712,7 @@ class BookingController extends Controller
             $maxAt = (int) ($service['max_attendees'] ?? 1);
 
             foreach ($conflictingApps as $app) {
-                if ((int)$app['service_id'] === (int)$serviceId) {
+                if ((int) $app['service_id'] === (int) $serviceId) {
                     $attendeeCount++;
                 } else {
                     $finalConflict = true;
@@ -720,6 +722,10 @@ class BookingController extends Controller
 
             if ($finalConflict || $attendeeCount >= $maxAt) {
                 $this->db->rollBack();
+                if (isset($_GET['ajax']) && $_GET['ajax'] == '1') {
+                    echo json_encode(['success' => false, 'error' => 'This slot was just booked by someone else. Please select a different time.']);
+                    exit();
+                }
                 header('Location: ' . BASE_URL . '/booking/schedule/' . $serviceId . '?error=slot_taken' . ($rescheduleId ? '&reschedule=' . $rescheduleId : ''));
                 exit();
             }
@@ -751,7 +757,12 @@ class BookingController extends Controller
 
                 if ($oldApp['reschedule_count'] >= 1) {
                     $this->db->rollBack();
-                    $_SESSION['error'] = "This appointment has already been rescheduled once and cannot be rescheduled again.";
+                    $errorMsg = "This appointment has already been rescheduled once and cannot be rescheduled again.";
+                    if (isset($_GET['ajax']) && $_GET['ajax'] == '1') {
+                        echo json_encode(['success' => false, 'error' => $errorMsg]);
+                        exit();
+                    }
+                    $_SESSION['error'] = $errorMsg;
                     header('Location: ' . BASE_URL . '/customer/bookings');
                     exit();
                 }
@@ -789,7 +800,12 @@ class BookingController extends Controller
                 $this->db->rollBack();
             }
             error_log("Booking Error: " . $e->getMessage());
-            die("An error occurred while processing your booking. Please try again.");
+            $errorMsg = "An error occurred while processing your booking. Please try again.";
+            if (isset($_GET['ajax']) && $_GET['ajax'] == '1') {
+                echo json_encode(['success' => false, 'error' => $errorMsg]);
+                exit();
+            }
+            die($errorMsg);
         }
 
         if ($executed) {
@@ -979,7 +995,7 @@ class BookingController extends Controller
                 JOIN services s ON a.service_id = s.id
                 JOIN provider_profiles p ON a.provider_id = p.user_id
                 WHERE a.id = :id AND a.customer_id = :cid";
-        
+
         $stmt = $this->db->prepare($sql);
         $stmt->execute(['id' => $id, 'cid' => $_SESSION['user_id']]);
         $app = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -1005,7 +1021,7 @@ class BookingController extends Controller
         $googleService = new GoogleService();
         // Note: In a real app, you'd check if the user has an active Google token.
         // For this demo, we assume they are logged in via Google if they reach here.
-        
+
         $link = $googleService->createEvent($eventData);
 
         if ($link) {
@@ -1014,5 +1030,26 @@ class BookingController extends Controller
             header('Location: ' . BASE_URL . '/booking/success/' . $id . '?error=google_sync_failed');
         }
         exit;
+    }
+
+    public function abort()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            die("Access Denied.");
+        }
+
+        $appointmentId = $_POST['appointment_id'] ?? null;
+        if (!$appointmentId) exit;
+
+        // Security check: only delete if it's THEIR appointment and still in 'pending_payment'
+        $stmt = $this->db->prepare("DELETE FROM appointments WHERE id = ? AND customer_id = ? AND status = 'pending_payment'");
+        $stmt->execute([$appointmentId, $_SESSION['user_id']]);
+
+        // Also clean up any pending payment records
+        $this->db->prepare("DELETE FROM payments WHERE appointment_id = ? AND status = 'pending'")->execute([$appointmentId]);
+
+        header('Content-Type: application/json');
+        echo json_encode(['success' => true]);
+        exit();
     }
 }
